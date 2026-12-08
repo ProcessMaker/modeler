@@ -15,8 +15,6 @@
       :xml-manager="xmlManager"
       :validationBar="validationBar"
       :extra-actions="extraActions"
-      :active-sub-process-label="activeSubProcessLabel"
-      @exit-sub-process="exitSubProcess"
       @load-xml="loadXML"
       @toggle-panels-compressed="panelsCompressed = !panelsCompressed"
       @toggle-mini-map-open="miniMapOpen = $event"
@@ -37,6 +35,13 @@
         :target="getTooltipTarget"
         :title="tooltipTitle"
       />
+      <ExitSubProcessButton
+        v-if="showComponent && activeSubProcessLabel"
+        :label="activeSubProcessLabel"
+        :position-style="exitSubProcessButtonStyle"
+        @exit-sub-process="exitSubProcess"
+      />
+
       <explorer-rail
         v-if="showComponent"
         :node-types="nodeTypes"
@@ -233,6 +238,7 @@ import remove from 'lodash/remove';
 import store from '@/store';
 import nodeTypesStore from '@/nodeTypesStore';
 import InspectorButton from '@/components/inspectors/inspectorButton/InspectorButton.vue';
+import ExitSubProcessButton from '@/components/modeler/ExitSubProcessButton.vue';
 import InspectorPanel from '@/components/inspectors/InspectorPanel';
 import PreviewPanel from '@/components/inspectors/PreviewPanel';
 import undoRedoStore from '@/undoRedoStore';
@@ -314,6 +320,7 @@ export default {
     ToolBar,
     ExplorerRail,
     InspectorButton,
+    ExitSubProcessButton,
     InspectorPanel,
     ProcessmakerModelerGenericFlow,
     Selection,
@@ -448,6 +455,7 @@ export default {
       showInspectorButton: true,
       inspectorButtonRight: 65,
       inspectorButtonTopHeight: 95,
+      exitSubProcessButtonStyle: {},
       previewConfigs: [],
       isResizingPreview: false,
       currentCursorPosition: 0,
@@ -931,6 +939,21 @@ export default {
     },
     handleTogglePreview(value) {
       this.isOpenPreview = value;
+    },
+    setExitSubProcessButtonPosition() {
+      const container = this.$refs['paper-container'];
+      const positionAnchor = this.$el?.parentElement;
+      if (!container || !positionAnchor) {
+        return;
+      }
+
+      const canvasRect = container.getBoundingClientRect();
+      const anchorRect = positionAnchor.getBoundingClientRect();
+
+      this.exitSubProcessButtonStyle = {
+        left: `${canvasRect.left - anchorRect.left + 16}px`,
+        top: `${canvasRect.top - anchorRect.top + 16}px`,
+      };
     },
     setInspectorButtonPosition() {
       if (this.isOpenInspector) {
@@ -1912,6 +1935,7 @@ export default {
       await this.paperManager.awaitScheduledUpdates();
       this.updateCanvasVisibility();
       store.commit('highlightNode', this.subProcessContextNode);
+      this.$nextTick(() => this.setExitSubProcessButtonPosition());
       await this.pushToUndoStack();
     },
     async exitSubProcess() {
@@ -1929,6 +1953,7 @@ export default {
       } else {
         store.commit('highlightNode', this.processNode);
       }
+      this.$nextTick(() => this.setExitSubProcessButtonPosition());
       await this.pushToUndoStack();
     },
     async addNode(node, id = null, fromClient = false) {
@@ -2217,6 +2242,9 @@ export default {
       this.parentHeight = clientHeight + 'px';
 
       this.paperManager.setPaperDimensions(clientWidth, clientHeight);
+      if (this.activeSubProcessNode) {
+        this.$nextTick(() => this.setExitSubProcessButtonPosition());
+      }
     },
     validateDropTarget({ clientX, clientY, control }) {
       const { allowDrop, poolTarget } = getValidationProperties(clientX, clientY, control, this.paperManager.paper, this.graph, this.collaboration, this.$refs['paper-container']);

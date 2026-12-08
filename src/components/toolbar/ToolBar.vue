@@ -4,23 +4,6 @@
       aria-label="Toolbar" :class="{ 'ignore-pointer': canvasDragPosition }"
     >
       <div class="d-flex align-items-center">
-        <button
-          v-if="activeSubProcessLabel"
-          type="button"
-          class="btn btn-sm btn-outline-primary mr-3"
-          data-test="exit-sub-process"
-          @click="$emit('exit-sub-process')"
-        >
-          <i class="fas fa-arrow-left mr-1" />
-          {{ $t('Back to process') }}
-        </button>
-        <span
-          v-if="activeSubProcessLabel"
-          class="text-muted small mr-3"
-          data-test="active-sub-process-label"
-        >
-          {{ activeSubProcessLabel }}
-        </span>
         <breadcrumb :breadcrumb-data="breadcrumbData" />
       </div>
       <div
@@ -165,10 +148,6 @@ export default {
     validationBar: Array,
     players: Array,
     extraActions: Array,
-    activeSubProcessLabel: {
-      type: String,
-      default: '',
-    },
   },
   watch: {
     miniMapOpen(isOpen) {
