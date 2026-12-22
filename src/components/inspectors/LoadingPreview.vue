@@ -9,12 +9,14 @@
 </template>
 
 <script>
+import __asset_0 from '@/assets/previewAsset.png';
+import __asset_1 from '@/assets/spinner.svg';
 
 export default {
   data() {
     return {
-      previewAsset: require('@/assets/previewAsset.png'),
-      spinnerImg: require('@/assets/spinner.svg'),
+      previewAsset: __asset_0,
+      spinnerImg: __asset_1,
     };
   },
 };

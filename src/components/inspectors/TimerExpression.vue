@@ -89,6 +89,7 @@ export default {
   components: { WeekdaySelect },
   props: {
     value: [Array, String],
+    modelValue: [Array, String],
     hasEnds: {
       type: Boolean,
       default: true,
@@ -132,12 +133,13 @@ export default {
     };
   },
   created() {
-    this.parseTimerConfig(this.value);
+    this.parseTimerConfig(this.value || this.modelValue);
   },
   watch: {
     timerExpression: {
       handler(timerExpression) {
         this.$emit('input', timerExpression);
+        this.$emit('update:modelValue', timerExpression);
       },
       immediate: true,
     },
@@ -185,7 +187,7 @@ export default {
      * Parse an ISO8601 expression to get the timer configuration
      */
     parseTimerConfig(value) {
-      if (!value[0]?.timeCycle?.body) {
+      if (!value?.[0]?.timeCycle?.body) {
         return;
       }
 

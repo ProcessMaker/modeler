@@ -1,13 +1,31 @@
 <script>
+import { computed } from 'vue';
 import pinIcon from '@/assets/pin-angle.svg';
 import pinFillIcon from '@/assets/pin-angle-fill.svg';
 import nodeTypesStore from '@/nodeTypesStore';
 import clickAndDrop from '@/mixins/clickAndDrop';
 import iconHelper from '@/mixins/iconHelper';
+import InlineSvg from 'vue-inline-svg';
 
 export default {
   name: 'PmBlocksLoop',
+  components: { InlineSvg },
+  emits: ['onCreateElement', 'onSetCursor'],
   mixins: [clickAndDrop, iconHelper],
+  setup() {
+    const pinnedBlocks = computed(() => {
+      return nodeTypesStore.state.pinnedNodeTypes.filter((obj) => {
+        return obj.type?.includes('processmaker-pm-block');
+      });
+    });
+    const pmBlockNodeTypes = computed(() => nodeTypesStore.state.pmBlockNodeTypes);
+    const unpinnedBlocks = computed(() => {
+      return pmBlockNodeTypes.value.filter((obj) => !pinnedBlocks.value.some((p) => p.type === obj.type));
+    });
+    const filteredPmBlockNodes = computed(() => nodeTypesStore.state.filteredPmBlockNodeTypes);
+    const searchTerm = computed(() => nodeTypesStore.state.searchTerm);
+    return { pinnedBlocks, pmBlockNodeTypes, unpinnedBlocks, filteredPmBlockNodes, searchTerm };
+  },
   data() {
     return {
       /** @type {BroadcastChannel} */
@@ -81,42 +99,17 @@ export default {
       return nodeTypesStore.dispatch('addUserPinnedObject', object);
     },
   },
-  computed: {
-    pinnedBlocks() {
-      const pinnedNodeTypes = nodeTypesStore.getters.getPinnedNodeTypes;
-
-      //Filter pinnedNodeTypes to only return objects with PM Blocks type.
-      const filteredPinnedNodeTypes = pinnedNodeTypes.filter(obj => {
-        return obj.type?.includes('processmaker-pm-block');
-      });
-
-      return filteredPinnedNodeTypes;
-    },
-    unpinnedBlocks() {
-      const objects = this.pmBlockNodeTypes;
-      return objects.filter((obj) => !this.pinnedBlocks.some(pinnedObj => pinnedObj.type === obj.type));
-    },
-    pmBlockNodeTypes() {
-      return nodeTypesStore.getters.getPmBlockNodeTypes;
-    },
-    filteredPmBlockNodes() {
-      return nodeTypesStore.getters.getFilteredPmBlockNodeTypes;
-    },
-    searchTerm() {
-      return nodeTypesStore.getters.getSearchTerm;
-    },
-  },
 };
 </script>
 
 <template>
   <div id="pmBlockNodeTypesList">
     <div id="filteredPmBlockNodes-container" v-if="filteredPmBlockNodes.length > 0">
-      <template v-for="object in filteredPmBlockNodes">
-        <div
+      <template v-for="object in filteredPmBlockNodes" :key="object.id">
+              <div
           class="node-types__item"
           :data-test="object.type"
-          :key="object.id"
+          
           @mouseover="showPin = true"
           @mouseleave="showPin = false"
           @mousedown.stop="startDragNewObject($event, object)"
@@ -126,20 +119,20 @@ export default {
             <i v-if="!object.svgIcon" class="node-types__item__icon" :class="object.customIcon"/>
             <img v-else class="node-types__item__icon" :src="object.svgIcon" :alt="$t(object.label)">
             <label>{{ $t(object.label) }}</label>
-            <img
+            <inline-svg
               v-if="blockAlreadyPinned(object, object.type)"
               :src="pinFillIcon"
               class="pinIcon"
               alt="Unpin Element"
               @click="unPin(object)"
-            >
-            <img
+            />
+            <inline-svg
               v-else
               :src="pinIcon"
               class="pinIcon"
               alt="Pin Element"
               @click="addPin(object)"
-            >
+            />
           </div>
         </div>
       </template>
@@ -147,11 +140,11 @@ export default {
     <template v-if="filteredPmBlockNodes.length === 0 && !searchTerm">
       <div class="pinnedBlocks" v-if="pinnedBlocks.length > 0">
         <p>{{ $t('Pinned PM Blocks') }}</p>
-        <template v-for="pinnedBlock in pinnedBlocks">
-          <div
+        <template v-for="pinnedBlock in pinnedBlocks" :key="pinnedBlock.id">
+              <div
             class="node-types__item"
             :data-test="pinnedBlock.type"
-            :key="pinnedBlock.id"
+            
             @mouseover="showPin = true"
             @mouseleave="showPin = false"
             @mousedown.stop="startDragNewObject($event, pinnedBlock)"
@@ -160,22 +153,22 @@ export default {
             <i v-if="!containsSvg(pinnedBlock.icon)" :class="pinnedBlock.customIcon" class="fa-lg"/>
             <img v-else class="node-types__item__icon" :src="pinnedBlock.svgIcon" :alt="$t(pinnedBlock.label)">
             <span>{{ $t(pinnedBlock.label) }}</span>
-            <img
+            <inline-svg
               :src="pinFillIcon"
               class="pinIcon"
               alt="Pin/Unpin Element"
               @click="unPin(pinnedBlock)"
-            >
+            />
           </div>
         </template>
       </div>
       <div class="objectCategory">
         <p>{{ $t('PM Block Category') }}</p>
-        <template v-for="nodeType in unpinnedBlocks">
-          <div
+        <template v-for="nodeType in unpinnedBlocks" :key="nodeType.id">
+              <div
             class="node-types__item"
             :data-test="nodeType.type"
-            :key="nodeType.id"
+            
             @mouseover="showPin = true"
             @mouseleave="showPin = false"
             @mousedown.stop="startDragNewObject($event, nodeType)"
@@ -184,12 +177,12 @@ export default {
             <i v-if="!containsSvg(nodeType.icon)" :class="nodeType.customIcon" class="fa-lg"/>
             <img v-else class="node-types__item__icon" :src="nodeType.svgIcon" :alt="$t(nodeType.label)">
             <span>{{ $t(nodeType.label) }}</span>
-            <img
+            <inline-svg
               :src="pinIcon"
               class="pinIcon"
               alt="Pin/Unpin Element"
               @click="addPin(nodeType)"
-            >
+            />
           </div>
         </template>
       </div>
@@ -234,6 +227,10 @@ export default {
       margin-left: auto;
       border-radius: 4px;
       padding: 0.3rem;
+      width: 16px;
+      height: 16px;
+      box-sizing: content-box;
+      cursor: pointer;
     }
   }
 }

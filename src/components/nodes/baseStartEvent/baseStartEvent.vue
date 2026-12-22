@@ -12,7 +12,8 @@
     :plane-elements="planeElements"
     :is-rendering="isRendering"
     :dropdown-data="dropdownData"
-    v-on="$listeners"
+    @add-node="$emit('add-node', $event)"
+    v-bind="crownBindAttrs"
   />
 </template>
 
@@ -27,6 +28,7 @@ import highlightConfig from '@/mixins/highlightConfig';
 import defaultNames from './defaultNames';
 import updateIconColor from '@/mixins/updateIconColor';
 import documentingIcons from '@/mixins/documentingIcons';
+import nodeCrownForward from '@/mixins/nodeCrownForward';
 import store from '@/store';
 
 export default {
@@ -47,7 +49,7 @@ export default {
     'isRendering',
     'customDropdownData',
   ],
-  mixins: [highlightConfig, portsConfig, hasMarkers, hideLabelOnDrag, updateIconColor, documentingIcons],
+  mixins: [highlightConfig, portsConfig, hasMarkers, hideLabelOnDrag, updateIconColor, documentingIcons, nodeCrownForward],
   data() {
     return {
       shape: getEventShape(store.getters.isForDocumenting),

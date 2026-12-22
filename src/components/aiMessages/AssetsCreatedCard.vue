@@ -25,6 +25,7 @@
 </template>
 <script>
 import InlineSvg from 'vue-inline-svg';
+import __asset_0 from '@/assets/proceC2.svg';
 
 export default {
   name: 'AssetsCreatedCard',
@@ -33,7 +34,7 @@ export default {
   },
   data() {
     return {
-      proceC2Icon: require('@/assets/proceC2.svg'),
+      proceC2Icon: __asset_0,
     };
   },
   methods: {

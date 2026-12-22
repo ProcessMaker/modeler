@@ -11,7 +11,7 @@
     :process-node="processNode"
     :plane-elements="planeElements"
     :is-rendering="isRendering"
-    v-on="$listeners"
+    v-bind="$attrs"
   />
 </template>
 

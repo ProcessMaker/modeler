@@ -18,7 +18,9 @@
       :iconName="this.iconName"
       @set-custom-icon-name="setCustomIconName"
       @reset-custom-icon-name="resetCustomIconName"
-      v-on="$listeners"
+      @add-node="$emit('add-node', $event)"
+
+      v-bind="crownBindAttrs"
     />
 
     <b-modal ref="subprocess-modal" :title="`Previewing '${subprocessName}'`">
@@ -59,6 +61,7 @@ import customIcon from '@/mixins/customIcon';
 import { getRectangleAnchorPoint } from '@/portsUtils';
 import setupLoopCharacteristicsMarkers from '@/components/nodes/task/setupMultiInstanceMarkers';
 import documentingIcons from '@/mixins/documentingIcons';
+import nodeCrownForward from '@/mixins/nodeCrownForward';
 
 const labelPadding = 15;
 const topAndBottomMarkersSpace = 2 * markerSize;
@@ -85,7 +88,7 @@ export default {
     'isRendering',
     'paperManager',
   ],
-  mixins: [highlightConfig, portsConfig, hasMarkers, hideLabelOnDrag, updateIconColor, customIcon, documentingIcons],
+  mixins: [highlightConfig, portsConfig, hasMarkers, hideLabelOnDrag, updateIconColor, customIcon, documentingIcons, nodeCrownForward],
   data() {
     return {
       subProcessSvg: null,
@@ -157,7 +160,7 @@ export default {
       this.shape.attr('image/display', callActivityType === 'globalTask' ? 'none' : 'initial');
     },
     'node.definition.loopCharacteristics'() {
-      setupLoopCharacteristicsMarkers(this.node.definition, this.markers, this.$set, this.$delete);
+      setupLoopCharacteristicsMarkers(this.node.definition, this.markers);
     },
   },
   methods: {
@@ -197,11 +200,11 @@ export default {
   },
   mounted() {
     this.shape = new TaskShape();
-    this.$set(this.markers.bottomCenter, 'subprocess', subprocessIcon);
+    this.markers.bottomCenter.subprocess = subprocessIcon;
     let bounds = this.node.diagram.bounds;
     this.shape.position(bounds.x, bounds.y);
     this.shape.resize(bounds.width, bounds.height);
-    setupLoopCharacteristicsMarkers(this.node.definition, this.markers, this.$set, this.$delete);
+    setupLoopCharacteristicsMarkers(this.node.definition, this.markers);
     this.shape.attr({
       body: {
         rx: 8,

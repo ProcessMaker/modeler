@@ -3,6 +3,11 @@ import nameConfigSettings from '@/components/inspectors/nameConfigSettings';
 import advancedAccordionConfig from '@/components/inspectors/advancedAccordionConfig';
 import documentationAccordionConfig from '@/components/inspectors/documentationAccordionConfig';
 import defaultNames from '@/components/nodes/gateway/defaultNames';
+import __asset_0 from '@/assets/toolpanel/generic-gateway.svg';
+import __asset_1 from '@/assets/toolpanel/exclusive-gateway.svg';
+import __asset_2 from '@/assets/toolpanel/inclusive-gateway.svg';
+import __asset_3 from '@/assets/toolpanel/parallel-gateway.svg';
+import __asset_4 from '@/assets/toolpanel/event-based-gateway.svg';
 
 const id = 'processmaker-modeler-exclusive-gateway';
 
@@ -12,33 +17,33 @@ export default {
   bpmnType: 'bpmn:ExclusiveGateway',
   control: true,
   category: 'BPMN',
-  icon: require('@/assets/toolpanel/generic-gateway.svg'),
+  icon: __asset_0,
   label: 'Gateway',
   rank: 50,
   items: [
     {
-      icon: require('@/assets/toolpanel/exclusive-gateway.svg'),
+      icon: __asset_1,
       label: 'Exclusive Gateway',
       control: true,
       rank: 51,
       id: 'processmaker-modeler-exclusive-gateway',
     },
     {
-      icon: require('@/assets/toolpanel/inclusive-gateway.svg'),
+      icon: __asset_2,
       label: 'Inclusive Gateway',
       control: true,
       rank: 52,
       id: 'processmaker-modeler-inclusive-gateway',
     },
     {
-      icon: require('@/assets/toolpanel/parallel-gateway.svg'),
+      icon: __asset_3,
       label: 'Parallel Gateway',
       control: true,
       rank: 53,
       id: 'processmaker-modeler-parallel-gateway',
     },
     {
-      icon: require('@/assets/toolpanel/event-based-gateway.svg'),
+      icon: __asset_4,
       label: 'Event Based Gateway',
       control: true,
       rank: 54,

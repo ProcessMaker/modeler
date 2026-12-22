@@ -47,7 +47,10 @@
     height: 14px;
     padding: 0px;
 
-    & > svg {
+    & > svg,
+    svg {
+      width: 14px;
+      height: 14px;
       fill: #212529;
     }
   }

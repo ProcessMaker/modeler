@@ -4,7 +4,7 @@
       :dropdown-data="dropdownData"
       :dropdown-open="taskDropdownOpen"
       :node="node"
-      v-on="$listeners"
+      v-bind="$attrs"
       @toggle-dropdown-state="taskDropdownToggle"
     />
 
@@ -15,7 +15,7 @@
       :moddle="moddle"
       :node="node"
       :shape="shape"
-      v-on="$listeners"
+      v-bind="$attrs"
       @toggle-dropdown-state="boundaryEventDropdownToggle"
     />
 
@@ -25,7 +25,7 @@
       :node="node"
       :showCustomIconPicker="showCustomIconPicker"
       :iconName="iconName"
-      v-on="$listeners"
+      v-bind="$attrs"
       @toggle-dropdown-state="colorDropdownToggle"
     />
   </div>

@@ -31,7 +31,8 @@
     &:active {
       background-color: #DEEBFF;
 
-      & > svg {
+      & > svg,
+      svg {
         fill: #1264AA;
       }
     }
@@ -42,9 +43,10 @@
       cursor: not-allowed;
     }
 
-    & > svg {
-      width: 24px;
-      height: 24px;
+    & > svg,
+    svg {
+      width: 16px;
+      height: 18px;
       fill: #333344;
     }
   }

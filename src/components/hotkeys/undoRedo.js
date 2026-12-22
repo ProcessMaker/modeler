@@ -19,11 +19,11 @@ export default {
     },
     undo(event) {
       event.preventDefault();
-      this.$root.$emit('undo-keyboard-shortcut');
+      window.ProcessMaker.EventBus.$emit('undo-keyboard-shortcut');
     },
     redo(event) {
       event.preventDefault();
-      this.$root.$emit('redo-keyboard-shortcut');
+      window.ProcessMaker.EventBus.$emit('redo-keyboard-shortcut');
     },
   },
 };

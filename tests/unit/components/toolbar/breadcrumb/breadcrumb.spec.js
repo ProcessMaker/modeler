@@ -10,7 +10,7 @@ describe('Breadcrumb', () => {
 
   it('does not render breadcrumbs data has zero length', function() {
     const breadcrumbs = mount(Breadcrumb, {
-      propsData: {
+      props: {
         breadcrumbData: [],
       },
     });
@@ -23,7 +23,7 @@ describe('Breadcrumb', () => {
       { text: 'another link', url: '' },
     ];
     const breadcrumbs = mount(Breadcrumb, {
-      propsData: {
+      props: {
         breadcrumbData: [links],
       },
     });
@@ -41,7 +41,7 @@ describe('Breadcrumb', () => {
       { text: 'another link', url: '' },
     ];
     const breadcrumbs = mount(Breadcrumb, {
-      propsData: {
+      props: {
         breadcrumbData: [links],
       },
     });

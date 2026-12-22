@@ -33,7 +33,8 @@
       margin-left: 4px;
     }
 
-    & > svg {
+    & > svg,
+    svg {
       fill: #333344;
     }
   }
@@ -45,7 +46,8 @@
   &-button:active {
     background-color: #DEEBFF;
 
-    & > svg {
+    & > svg,
+    svg {
       fill: #1264AA;
     }
   }

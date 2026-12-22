@@ -1,8 +1,39 @@
-@import '~jointjs/dist/joint.min.css';
-@import '~@/assets/scss/utilities/utilities.cursor';
-@import '~@/assets/scss/tools/tools.animations';
+@import 'jointjs/dist/joint.min.css';
+@import '../../assets/scss/utilities/utilities.cursor';
+@import '../../assets/scss/tools/tools.animations';
+@import '../inspectors/inspector-dimensions';
 
 .modeler {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  width: 100%;
+  max-width: 100%;
+  flex-wrap: nowrap;
+  overflow: hidden;
+
+  > .paper-container {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: none !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  > .inspector-rail {
+    flex: 0 0 $inspector-column-width;
+    width: $inspector-column-width;
+    min-width: $inspector-column-width;
+    max-width: $inspector-column-width;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    height: 100%;
+    order: 10;
+    z-index: 4;
+    overflow: hidden;
+  }
+
   .main-paper {
     position: absolute;
     height: 100%;

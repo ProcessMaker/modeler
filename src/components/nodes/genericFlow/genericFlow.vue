@@ -11,13 +11,14 @@
     :process-node="processNode"
     :plane-elements="planeElements"
     :is-rendering="isRendering"
-    v-on="$listeners"
+    v-bind="$attrs"
   />
 </template>
 
 <script>
 import { shapes } from 'jointjs';
 import linkConfig from '@/mixins/linkConfig';
+import rawJointShape from '@/mixins/rawJointShape';
 import get from 'lodash/get';
 import CrownConfig from '@/components/crown/crownConfig/crownConfig';
 import MessageFlow from '@/components/nodes/genericFlow/MessageFlow';
@@ -58,7 +59,7 @@ export default {
     'planeElements',
     'isRendering',
   ],
-  mixins: [linkConfig],
+  mixins: [linkConfig, rawJointShape],
   data() {
     return {
       shape: null,

@@ -6,6 +6,7 @@ import advancedAccordionConfig from '@/components/inspectors/advancedAccordionCo
 import documentationAccordionConfig from '@/components/inspectors/documentationAccordionConfig';
 import defaultNames from '@/components/nodes/task/defaultNames';
 import { loopCharacteristicsHandler } from '@/components/inspectors/LoopCharacteristics';
+import __asset_0 from '@/assets/toolpanel/subProcess.svg';
 
 export const id = 'processmaker-modeler-call-activity';
 
@@ -15,7 +16,7 @@ export default {
   bpmnType: 'bpmn:CallActivity',
   control: false,
   category: 'BPMN',
-  icon: require('@/assets/toolpanel/subProcess.svg'),
+  icon: __asset_0,
   label: defaultNames[id],
   definition(moddle, $t) {
     return moddle.create('bpmn:CallActivity', {
@@ -47,7 +48,12 @@ export default {
       });
       setNodeProp(node, 'name', value.name);
     }
-    const currentConfig = JSON.parse(value.config);
+    let currentConfig = {};
+    try {
+      currentConfig = value.config ? JSON.parse(value.config) : {};
+    } catch (e) {
+      currentConfig = {};
+    }
 
     value['calledElement'] = currentConfig.calledElement;
     window.ProcessMaker.EventBus.$emit('multiplayer-updateInspectorProperty', {

@@ -1,17 +1,14 @@
-import { createLocalVue, shallowMount } from '@vue/test-utils';
+import { shallowMount } from '@vue/test-utils';
 import Toolbar from '@/components/toolbar/ToolBar';
-import BootstrapVue from 'bootstrap-vue';
+import BootstrapPlugin from '@/components/bootstrap';
 
 describe('Toolbar.vue', () => {
-  const localVue = createLocalVue();
-  localVue.use(BootstrapVue);
-
   let wrapper;
   const mocks = {
     $t(label) { return label; },
   };
   const stubs = ['b-row', 'b-modal', 'b-btn', 'b-tooltip'];
-  const propsData = {
+  const props = {
     canvasDragPosition: {}, // add the expected value or mock data
     cursor: {},             // add the expected value or mock data
     paperManager: {},       // add the expected value or mock data
@@ -35,13 +32,15 @@ describe('Toolbar.vue', () => {
         },
       ];
       wrapper = shallowMount(Toolbar, {
-        localVue,
-        propsData: {
-          ...propsData,
+        props: {
+          ...props,
           extraActions,
         },
-        mocks,
-        stubs,
+        global: {
+          plugins: [BootstrapPlugin],
+          mocks,
+          stubs,
+        },
       });
 
       expect(wrapper.vm.combinedMenuActions).toEqual([...wrapper.vm.ellipsisMenuActions, ...extraActions]);
@@ -49,10 +48,12 @@ describe('Toolbar.vue', () => {
 
     it('should only return ellipsisMenuActions when no extraActions are provided', () => {
       wrapper = shallowMount(Toolbar, {
-        localVue,
-        propsData,
-        mocks,
-        stubs,
+        props,
+        global: {
+          plugins: [BootstrapPlugin],
+          mocks,
+          stubs,
+        },
       });
 
       expect(wrapper.vm.combinedMenuActions).toEqual(wrapper.vm.ellipsisMenuActions);

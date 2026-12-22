@@ -4,7 +4,7 @@
       data-test="select-type-dropdown"
       id="dropdown-button"
       aria-label="Select a type"
-      v-on="$listeners"
+      v-bind="$attrs"
       @click="$emit('toggle-dropdown-state', !dropdownOpen)"
     >
       <i class="fas fa-cog" />

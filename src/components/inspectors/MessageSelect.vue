@@ -1,7 +1,7 @@
 <template>
   <div>
     <label class="typo__label">{{ label }}</label>
-    <div class="d-flex" :class="{invalid}">
+    <div class="d-flex align-items-start" :class="{invalid}">
       <multiselect
         :value="selectedOption"
         @input="change"
@@ -16,10 +16,10 @@
         @search-change="loadOptionsDebounced"
         :data-test="`${name}:select`"
       >
-        <template slot="noResult">
+        <template #noResult>
           <slot name="noResult">{{ $t('Not found') }}</slot>
         </template>
-        <template slot="noOptions">
+        <template #noOptions>
           <slot name="noOptions">{{ $t('No Data Available') }}</slot>
         </template>
       </multiselect>
@@ -112,6 +112,7 @@ import { get,uniqBy } from 'lodash';
 export default {
   props: {
     value: null,
+    modelValue: null,
     name: String,
     placeholder: {
       type: String,
@@ -140,8 +141,11 @@ export default {
     },
   },
   computed: {
+    boundValue() {
+      return this.value ?? this.modelValue;
+    },
     invalid() {
-      return !this.value;
+      return !this.boundValue;
     },
     localMessages() {
       return store.getters.rootElements
@@ -161,7 +165,7 @@ export default {
   data() {
     return {
       selectedOption: null,
-      pmql: 'id!=' + window.ProcessMaker.modeler.process.id,
+      pmql: 'id!=' + (window.ProcessMaker.modeler?.process?.id || ''),
       showListMessages: false,
       showNewMessage: false,
       showEditMessage: false,
@@ -261,6 +265,7 @@ export default {
     change(value) {
       if (!value) {
         this.$emit('input', '');
+        this.$emit('update:modelValue', '');
         this.refreshVueMultiselectValue();
         return;
       }
@@ -273,6 +278,7 @@ export default {
         store.getters.rootElements.push(message);
       }
       this.$emit('input', get(value, this.trackBy));
+      this.$emit('update:modelValue', get(value, this.trackBy));
       this.refreshVueMultiselectValue();
     },
     // the vue-multiselect value does not refresh the form transientData
@@ -319,13 +325,14 @@ export default {
         };
       } else {
         this.$emit('input', '');
+        this.$emit('update:modelValue', '');
         this.refreshVueMultiselectValue();
       }
     },
     loadOptionsDebounced() {},
   },
   watch: {
-    value: {
+    boundValue: {
       immediate: true,
       handler(value) {
         this.selectedOption = this.allOptions.find(option => get(option, this.trackBy) == value);

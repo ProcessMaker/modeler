@@ -22,8 +22,10 @@
       margin-bottom: 10px;
       color: #000000;
 
-      & > svg {
+      & > svg,
+      svg {
         width: 16px;
+        height: 16px;
         margin: {
           top: 4px;
           right: 10px;

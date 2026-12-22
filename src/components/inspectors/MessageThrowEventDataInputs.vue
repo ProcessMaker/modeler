@@ -230,6 +230,10 @@ export default {
       type: Array,
       default: () => [],
     },
+    modelValue: {
+      type: Array,
+      default: () => [],
+    },
   },
   data() {
     return {
@@ -394,6 +398,7 @@ export default {
     
     emitChange() {
       this.$emit('input', [...this.dataInputs]);
+      this.$emit('update:modelValue', [...this.dataInputs]);
     },
   },
 };

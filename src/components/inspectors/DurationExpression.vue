@@ -32,7 +32,7 @@ const periodNames = {
 };
 
 export default {
-  props: ['value', 'repeatInput'],
+  props: ['value', 'modelValue', 'repeatInput'],
   data() {
     const periods = [
       { name: periodNames.minute, value: 'M', isTime: true },
@@ -49,7 +49,7 @@ export default {
     };
   },
   watch: {
-    value: {
+    boundValue: {
       handler(value) {
         this.periodicity = this.getPeriodFromDelayString(value);
         this.repeat = this.getRepeatNumberFromDelayString(value);
@@ -59,12 +59,19 @@ export default {
     durationExpression: {
       handler(durationExpression) {
         this.$emit('input', durationExpression);
+        this.$emit('update:modelValue', durationExpression);
       },
       immediate: true,
     },
   },
   computed: {
+    boundValue() {
+      return this.value ?? this.modelValue ?? '';
+    },
     durationExpression() {
+      if (!this.periodicity) {
+        return this.boundValue;
+      }
       if (this.periodicity.isTime) {
         return `PT${this.repeat}${this.periodicity.value}`;
       }
@@ -74,6 +81,9 @@ export default {
   },
   methods: {
     getPeriodFromDelayString(delayString) {
+      if (!delayString) {
+        return this.periods[0];
+      }
       const isTimePeriod = this.isTimePeriod(delayString);
       const periodicity = last(delayString);
 
@@ -88,10 +98,10 @@ export default {
       return this.periods.find(({ value }) => value === periodicity);
     },
     isTimePeriod(delayString) {
-      return delayString[1] === 'T';
+      return Boolean(delayString) && delayString[1] === 'T';
     },
     getRepeatNumberFromDelayString(delayString) {
-      const match = delayString.match(/\d+/);
+      const match = String(delayString || '').match(/\d+/);
       return match && match[0];
     },
   },

@@ -1,9 +1,9 @@
 export default class NodeIdGenerator {
   static prefix = 'node_';
   static processPrefix = 'Process_';
-  static #counter = 1;
-  static #diagramCounter = 1;
-  static #processCounter = 1;
+  static _counter = 1;
+  static _diagramCounter = 1;
+  static _processCounter = 1;
 
   constructor(definitions) {
     this.definitions = definitions;
@@ -51,56 +51,56 @@ export default class NodeIdGenerator {
 
   refreshLastIdCounter() {
     let lastIdCounter = this.matchIds(new RegExp(`^${NodeIdGenerator.prefix}(\\d+)$`), this.definitions.rootElements);
-    NodeIdGenerator.#counter = lastIdCounter + 1;
+    NodeIdGenerator._counter = lastIdCounter + 1;
   }
 
   getCounter() {
     this.refreshLastIdCounter();
-    return NodeIdGenerator.#counter;
+    return NodeIdGenerator._counter;
   }
   getDefinitionNumber() {
-    return NodeIdGenerator.#counter;
+    return NodeIdGenerator._counter;
   }
 
   updateCounters() {
-    NodeIdGenerator.#counter++;
-    NodeIdGenerator.#diagramCounter++;
+    NodeIdGenerator._counter++;
+    NodeIdGenerator._diagramCounter++;
   }
 
   refreshLastDiagramIdCounter() {
     let lastIdCounter = this.matchIds(new RegExp(`^${NodeIdGenerator.prefix}(\\d+)_di$`), this.definitions.diagrams);
-    NodeIdGenerator.#diagramCounter = lastIdCounter + 1;
+    NodeIdGenerator._diagramCounter = lastIdCounter + 1;
   }
   refreshLastProcessIdCounter() {
     let lastIdCounter = this.matchIds(new RegExp(`^${NodeIdGenerator.processPrefix}(\\d+)$`), this.definitions.rootElements);
-    NodeIdGenerator.#processCounter = lastIdCounter + 1;
+    NodeIdGenerator._processCounter = lastIdCounter + 1;
   }
 
   generate() {
-    let definitionId = this.#generateDefinitionId();
-    let diagramId = this.#generateDiagramId();
+    let definitionId = this._generateDefinitionId();
+    let diagramId = this._generateDiagramId();
     return [definitionId, diagramId];
   }
   generateProcessId() {
-    return this.#generateProcessId();
+    return this._generateProcessId();
   }
 
-  #generateDefinitionId = () => {
-    const id = NodeIdGenerator.prefix + NodeIdGenerator.#counter;
-    NodeIdGenerator.#counter++;
+  _generateDefinitionId = () => {
+    const id = NodeIdGenerator.prefix + NodeIdGenerator._counter;
+    NodeIdGenerator._counter++;
 
     return id;
   };
 
-  #generateDiagramId = () => {
-    const id = NodeIdGenerator.prefix + NodeIdGenerator.#diagramCounter + '_di';
-    NodeIdGenerator.#diagramCounter++;
+  _generateDiagramId = () => {
+    const id = NodeIdGenerator.prefix + NodeIdGenerator._diagramCounter + '_di';
+    NodeIdGenerator._diagramCounter++;
 
     return id;
   };
-  #generateProcessId = () => {
-    const id = NodeIdGenerator.processPrefix + NodeIdGenerator.#processCounter;
-    NodeIdGenerator.#processCounter++;
+  _generateProcessId = () => {
+    const id = NodeIdGenerator.processPrefix + NodeIdGenerator._processCounter;
+    NodeIdGenerator._processCounter++;
 
     return id;
   };

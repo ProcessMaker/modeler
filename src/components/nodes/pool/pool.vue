@@ -11,7 +11,9 @@
     :process-node="processNode"
     :plane-elements="planeElements"
     :is-rendering="isRendering"
-    v-on="$listeners"
+    @add-node="$emit('add-node', $event)"
+
+    v-bind="crownBindAttrs"
   >
     <add-lane-above-button
       v-b-tooltip.hover.viewport.d50
@@ -45,6 +47,7 @@ import { configurePool, elementShouldHaveFlowNodeRef } from '@/components/nodes/
 import Node from '@/components/nodes/node';
 import { aPortEveryXPixels } from '@/portsUtils';
 import documentingIcons from '@/mixins/documentingIcons';
+import nodeCrownForward from '@/mixins/nodeCrownForward';
 
 
 export default {
@@ -71,7 +74,7 @@ export default {
     'paperManager',
     'nodeIdGenerator',
   ],
-  mixins: [highlightConfig, resizeConfig, portsConfig, documentingIcons],
+  mixins: [highlightConfig, resizeConfig, portsConfig, documentingIcons, nodeCrownForward],
   data() {
     return {
       shape: null,
@@ -542,7 +545,7 @@ export default {
     this.setPoolSize(this.shape);
     this.$emit('set-shape-stacking', this.shape);
   },
-  beforeDestroy() {
+  beforeUnmount() {
     const participants = this.collaboration.get('participants');
     pull(participants, this.node.definition);
 

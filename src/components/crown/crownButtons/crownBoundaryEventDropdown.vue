@@ -3,7 +3,7 @@
     <crown-button
       id="dropdown-button"
       aria-label="Select a boundary event"
-      v-on="$listeners"
+      v-bind="$attrs"
       @click="$emit('toggle-dropdown-state', !dropdownOpen)"
       data-test="boundary-event-dropdown"
       v-b-tooltip.hover.viewport.d50="{ customClass: 'no-pointer-events' }"

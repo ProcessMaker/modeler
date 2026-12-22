@@ -1,63 +1,52 @@
 <template>
-  <transition name="inspector">
-    <b-col
-      id="inspector"
-      class="pl-0 h-100 overflow-hidden inspector-column"
-      :class="[{ 'ignore-pointer': canvasDragPosition, 'ai-inspector': isAiInspector }]"
-      data-test="inspector-column"
+  <div
+    id="inspector"
+    class="inspector-column inspector"
+    :class="[{ 'ignore-pointer': canvasDragPosition, 'ai-inspector': isAiInspector }]"
+    data-test="inspector-column"
+  >
+    <b-card
+      no-body
+      class="inspector-container border-0 rounded-0 h-100"
+      data-test="inspector-container"
+      data-cy="inspector-panel"
     >
-      <b-card
-        no-body class="inspector-container border-top-0 border-bottom-0 border-right-0 rounded-0"
-        data-test="inspector-container"
-        :style="{ height: parentHeight }"
-        data-cy="inspector-panel"
-      >
-        <template #header>
-          <div class="inspector-header">
-            <div class="inspector-header-title">
-              {{ inspectorHeaderTitle }}
-            </div>
-            <button
-              type="button"
-              aria-label="Close"
-              class="close"
-              @click="onClose"
-              data-cy="inspector-close-button"
-            >
-              ×
-            </button>
+      <template #header>
+        <div class="inspector-header">
+          <div class="inspector-header-title">
+            {{ inspectorHeaderTitle }}
           </div>
-        </template>
+          <button
+            type="button"
+            aria-label="Close"
+            class="close"
+            @click="onClose"
+            data-cy="inspector-close-button"
+          >
+            ×
+          </button>
+        </div>
+      </template>
+      <div v-if="highlightedNode" class="inspector-body">
         <vue-form-renderer
           :key="highlightedNode._modelerId"
-          v-if="highlightedNode"
           :data="data"
-          @update="updateDefinition"
+          @update="onFormUpdate"
           :config="config"
-          class="overflow-auto h-100 inspector-font-size"
-          @focusout.native="updateState"
+          class="inspector-font-size"
+          @focusout="updateState"
           ref="formRenderer"
         />
-      </b-card>
-    </b-col>
-  </transition>
+      </div>
+    </b-card>
+  </div>
 </template>
 
 <script>
-import Vue from 'vue';
+import { getCurrentInstance, markRaw } from 'vue';
 
 import { renderer } from '@processmaker/screen-builder';
 
-import {
-  FormAccordion,
-  FormCheckbox,
-  FormDatePicker,
-  FormInput,
-  FormMultiSelect,
-  FormRadioButtonGroup,
-  FormSelect,
-  FormTextArea,
-} from '@processmaker/vue-form-elements';
 import '@processmaker/vue-form-elements/dist/vue-form-elements.css';
 import store from '@/store';
 import { id as sequenceFlowId } from '@/components/nodes/sequenceFlow';
@@ -67,20 +56,7 @@ import get from 'lodash/get';
 import cloneDeep from 'lodash/cloneDeep';
 import Process from './process';
 import isString from 'lodash/isString';
-
-Vue.component('FormText', renderer.FormText);
-Vue.component('FormInput', FormInput);
-Vue.component('FormSelect', FormSelect);
-Vue.component('FormTextArea', FormTextArea);
-Vue.component('FormCheckbox', FormCheckbox);
-Vue.component('FormRadioButtonGroup', FormRadioButtonGroup);
-Vue.component('FormAccordion', FormAccordion);
-Vue.component('FormDatePicker', FormDatePicker);
-Vue.component('FormMultiSelect', FormMultiSelect);
-
-// Register custom inspector components
 import MessageThrowEventDataInputs from './MessageThrowEventDataInputs';
-Vue.component('MessageThrowEventDataInputs', MessageThrowEventDataInputs);
 
 export default {
   components: { },
@@ -94,11 +70,26 @@ export default {
       isVisible: true,
     };
   },
+  created() {
+    const app = getCurrentInstance()?.appContext.app ?? this.$.appContext.app;
+    if (app && !app._inspectorFormsRegistered) {
+      if (renderer.FormText) {
+        app.component('FormText', markRaw(renderer.FormText));
+      }
+      app.component('MessageThrowEventDataInputs', markRaw(MessageThrowEventDataInputs));
+      app._inspectorFormsRegistered = true;
+    }
+  },
   watch: {
-    highlightedNode() {
-      document.activeElement.blur();
-      this.prepareData();
-      this.prepareConfig();
+    highlightedNode: {
+      immediate: true,
+      handler() {
+        if (document.activeElement) {
+          document.activeElement.blur();
+        }
+        this.prepareData();
+        this.prepareConfig();
+      },
     },
     'highlightedNode.definition.assignment'(current, previous) { this.handleAssignmentChanges(current, previous); },
     'highlightedNode.definition.assignmentLock'(current, previous) { this.handleAssignmentChanges(current, previous); },
@@ -161,7 +152,11 @@ export default {
       };
     },
     hasCustomInspectorHandler() {
-      return this.nodeRegistry[this.highlightedNode.type].inspectorHandler;
+      const node = this.highlightedNode;
+      if (!node || !this.nodeRegistry[node.type]) {
+        return false;
+      }
+      return Boolean(this.nodeRegistry[node.type].inspectorHandler);
     },
     isProcessNodeActive() {
       return this.highlightedNode === this.processNode;
@@ -174,6 +169,9 @@ export default {
     onClose(){
       this.$emit('toggleInspector', false);
     },
+    onFormUpdate(value) {
+      this.updateDefinition(value);
+    },
     handleAssignmentChanges(currentValue, previousValue) {
       if (currentValue === previousValue) {
         return;
@@ -182,10 +180,8 @@ export default {
     },
     prepareConfig() {
       if (!this.highlightedNode) {
-        return this.config = {
-          name: 'Empty',
-          items: [],
-        };
+        this.config = [];
+        return;
       }
 
       const { type, definition } = this.highlightedNode;

@@ -11,7 +11,7 @@
     :process-node="processNode"
     :plane-elements="planeElements"
     :is-rendering="isRendering"
-    v-on="$listeners"
+    v-bind="$attrs"
   />
 </template>
 
@@ -108,7 +108,7 @@ export default {
     this.shape.addTo(this.graph);
     this.shape.component = this;
   },
-  destroyed() {
+  unmounted() {
     pull(this.sourceNode.definition.get('dataOutputAssociations'), this.node.definition);
   },
 };

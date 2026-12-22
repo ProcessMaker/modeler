@@ -80,9 +80,8 @@
 <script>
 import CrownButton from '@/components/crown/crownButtons/crownButton';
 import store from '@/store';
-import Vue from 'vue';
 import { baseNodeColors } from '@/components/nodeColors';
-import { Sketch } from 'vue-color';
+import { Sketch } from '@ckpack/vue-color';
 import IconSelector from '@/components/IconSelector';
 import { library, icon } from '@fortawesome/fontawesome-svg-core';
 import { fas } from '@fortawesome/free-solid-svg-icons';
@@ -135,17 +134,17 @@ export default {
     },
     setNodeColor(color) {
       store.commit('updateNodeProp', { node: this.node, key: 'color', value: color });
-      Vue.set(this.node.definition, 'color', color);
+      this.node.definition.color = color;
       this.$emit('save-state');
 
       const properties = {
         id: this.node.definition.id,
         properties: {
           color: this.node.definition.color,
-          x: this.node.diagram.bounds?.x,
-          y: this.node.diagram.bounds?.y,
-          height: this.node.diagram.bounds?.height,
-          width: this.node.diagram.bounds?.width,
+          x: this.node.diagram?.bounds?.x,
+          y: this.node.diagram?.bounds?.y,
+          height: this.node.diagram?.bounds?.height,
+          width: this.node.diagram?.bounds?.width,
           type: this.node.type,
           id: this.node.definition.id,
           attachedToRefId: this.node.definition.get('attachedToRef')?.id,
@@ -155,7 +154,7 @@ export default {
     },
     resetNodeColor() {
       store.commit('updateNodeProp', { node: this.node, key: 'color', value: undefined });
-      Vue.set(this.node.definition, 'color', undefined);
+      this.node.definition.color = undefined;
       this.$emit('save-state');
     },
     setCustomIcon(customIconName) {
@@ -165,13 +164,13 @@ export default {
       const { html: iconSvg } = icon({ prefix: 'fas', iconName: customIconName });
       const base64Icon = btoa(iconSvg);
       store.commit('updateNodeProp', { node:this.node, key: 'customIcon', value:  base64Icon });
-      Vue.set(this.node.definition, 'customIcon', base64Icon);
+      this.node.definition.customIcon = base64Icon;
       this.$emit('set-custom-icon-name', customIconName);
       this.$emit('save-state');
     },
     resetCustomIcon() {
       store.commit('updateNodeProp', { node:this.node, key: 'customIcon', value:  undefined });
-      Vue.set(this.node.definition, 'customIcon', undefined);
+      this.node.definition.customIcon = undefined;
       this.$emit('reset-custom-icon-name');
       this.$emit('save-state');
     },

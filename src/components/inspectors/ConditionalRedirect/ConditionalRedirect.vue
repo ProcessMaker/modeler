@@ -67,6 +67,9 @@ export default {
     value: {
       type: String,
     },
+    modelValue: {
+      type: String,
+    },
     label: {
       type: String,
       required: true,
@@ -130,6 +133,7 @@ export default {
       });
 
       this.$emit('input', data);
+      this.$emit('update:modelValue', data);
     },
     addCondition() {
       if (this.maxConditionsReached) {

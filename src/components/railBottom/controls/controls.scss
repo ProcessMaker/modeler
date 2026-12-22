@@ -36,7 +36,8 @@
     &.active {
       background-color: #D4D7F4;
 
-      &::v-deep a > svg {
+      &::v-deep a > svg,
+      &::v-deep a svg {
         fill: #1264AA;
       }
     }
@@ -70,8 +71,11 @@
     border-radius: 2px;
     font-size: 13px;
 
-    & > svg {
+    & > svg,
+    svg {
       fill: #ffffff;
+      width: 14px;
+      height: 15px;
     }
   }
 }

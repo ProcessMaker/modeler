@@ -11,6 +11,7 @@
 
 <script>
 import InlineSvg from 'vue-inline-svg';
+import __asset_0 from '@/assets/inspector.svg';
 
 export default {
   components: {
@@ -24,7 +25,7 @@ export default {
   },
   data() {
     return {
-      inspectorIcon: require('@/assets/inspector.svg'),
+      inspectorIcon: __asset_0,
     };
   },
   methods: {

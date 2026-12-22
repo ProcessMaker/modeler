@@ -39,19 +39,23 @@ import InlineSvg from 'vue-inline-svg';
 import nodeTypesStore from '@/nodeTypesStore';
 import SubmenuPopper from './SubmenuPopper/SubmenuPopper.vue';
 import clickAndDrop from '@/mixins/clickAndDrop';
+import __asset_0 from '@/assets/railBottom/plus.svg';
 
-export default ({
+export default {
+  name: 'Controls',
   components: {
     SubmenuPopper,
     InlineSvg,
   },
   props: {
     nodeTypes: Array,
+    explorerOpen: { type: Boolean, default: false },
   },
+  emits: ['toggle-explorer', 'onCreateElement', 'onSetCursor'],
   mixins: [clickAndDrop],
   data() {
     return {
-      plusIcon: require('@/assets/railBottom/plus.svg'),
+      plusIcon: __asset_0,
       currentType: null,
     };
   },
@@ -61,9 +65,6 @@ export default ({
   computed: {
     controls() {
       return nodeTypesStore.getters.getPinnedNodeTypes;
-    },
-    explorerOpen() {
-      return nodeTypesStore.getters.getExplorerOpen;
     },
   },
   methods: {
@@ -101,12 +102,11 @@ export default ({
       this.popperType = null;
       this.selectedSubmenuItem = null;
 
-      // Toggle left explorer
-      nodeTypesStore.commit('toggleExplorer');
       nodeTypesStore.commit('clearFilteredNodes');
       nodeTypesStore.commit('clearFilteredPmBlockNodes');
+      this.$emit('toggle-explorer');
     },
   },
-});
+};
 </script>
 <style lang="scss" scoped src="./controls.scss"></style>

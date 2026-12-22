@@ -61,7 +61,7 @@ export default {
     window.ProcessMaker.EventBus.$on('modeler-change', () => this.miniMapManager.scaleMiniMap());
 
   },
-  beforeDestroy() {
+  beforeUnmount() {
     this.paperManager.removeEventHandler('render:done', this.miniMapManager.scaleMiniMap, this);
   },
 };

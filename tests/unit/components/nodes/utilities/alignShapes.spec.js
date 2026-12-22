@@ -10,12 +10,6 @@ import {
   centerVertically,
 } from '@/components/nodes/utilities/align';
 
-/**
- * This is just to make sure that the IDE doesn't bug me about the extensions
- * made to the jest matcher.
- * @type {Function}
- */
-const expect = require('expect');
 expect.extend({ toHaveBeenProgrammaticallyMoved, toHaveBeenProgrammaticallyMovedBy });
 
 describe('Shape Alignment', () => {

@@ -1,4 +1,8 @@
-import icons from 'js-yaml-loader!@fortawesome/fontawesome-free/metadata/icons.yml';
+import { load as loadYaml } from 'js-yaml';
+import iconsYaml from '@fortawesome/fontawesome-free/metadata/icons.yml?raw';
+
+const icons = loadYaml(iconsYaml);
+
 
 let common = [
   'search',

@@ -2,23 +2,31 @@ import setupCompensationMarker from '@/components/nodes/task/setupCompensationMa
 import compensationIcon from '@/assets/compensation.svg';
 
 describe('setupCompensationMarker', () => {
-
   it('can add a compensation marker', () => {
-    const $set = jest.fn();
-
+    const nodeDefinition = {
+      isForCompensation: true,
+    };
     const markers = {
       bottomCenter: {},
     };
 
+    setupCompensationMarker(nodeDefinition, markers);
+
+    expect(markers.bottomCenter.compensation).toBe(compensationIcon);
+  });
+
+  it('removes compensation marker when not for compensation', () => {
     const nodeDefinition = {
-      isForCompensation: true,
-      get(prop) {
-        return this[prop];
+      isForCompensation: false,
+    };
+    const markers = {
+      bottomCenter: {
+        compensation: compensationIcon,
       },
     };
 
-    setupCompensationMarker(nodeDefinition, markers, $set);
+    setupCompensationMarker(nodeDefinition, markers);
 
-    expect($set).toHaveBeenCalledWith(markers.bottomCenter, 'compensation', compensationIcon);
+    expect(markers.bottomCenter.compensation).toBeUndefined();
   });
 });

@@ -1,12 +1,12 @@
 <template>
   <b-avatar-group class="container" v-show="isMultiplayer">
-    <template v-for="item in players" >
-      <Avatar
+    <template v-for="item in players" :key="item.id" >
+              <Avatar
         :badgeBackgroundColor="item.color"
         :imgSrc="item.avatar"
         :userName="item.name"
         :id="item.id"
-        :key="item.id"
+        
       />
     </template>
   </b-avatar-group> 

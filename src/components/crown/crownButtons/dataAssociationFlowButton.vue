@@ -40,13 +40,10 @@ export default {
     },
   },
   methods: {
-    addDataAssociation(cellView, x, y) {
+    addDataAssociation(event) {
       this.$emit('toggle-crown-state', false);
-      const { clientX, clientY } = cellView;
-      let point = null;
-      if (cellView){
-        point = V(this.paper.viewport).toLocalPoint(clientX, clientY);
-      }
+      const { clientX, clientY } = event;
+      const point = V(this.paper.viewport).toLocalPoint(clientX, clientY);
       const comingFromDataStoreOrDataObject = this.node.isBpmnType('bpmn:DataStoreReference', 'bpmn:DataObjectReference');
 
       const dataAssociationConfig = comingFromDataStoreOrDataObject
@@ -64,8 +61,8 @@ export default {
       node.dataAssociationProps = {
         sourceShape: this.shape,
         targetCoords: {
-          x: x ? x : point.x,
-          y: y ? y : point.y,
+          x: point.x,
+          y: point.y,
         },
       };
 

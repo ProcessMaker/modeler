@@ -7,11 +7,12 @@
 </template>
 
 <script>
+import __asset_0 from '@/assets/noPreviewImage.png';
 
 export default {
   data() {
     return {
-      noPreviewImg: require('@/assets/noPreviewImage.png'),
+      noPreviewImg: __asset_0,
     };
   },
 };

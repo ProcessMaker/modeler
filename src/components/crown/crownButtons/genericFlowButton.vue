@@ -39,9 +39,12 @@ const dontShowOn = [
 export default {
   components: { CrownButton, FontAwesomeIcon },
   props: ['node', 'moddle', 'nodeRegistry'],
+  emits: ['add-node', 'toggle-crown-state'],
+  inheritAttrs: false,
   data() {
     return {
       sequenceFlow: Flow,
+      isCreatingFlow: false,
     };
   },
   computed: {
@@ -60,19 +63,23 @@ export default {
     },
   },
   methods: {
-    addSequence(cellView, evt, x, y) {
+    addSequence(event) {
+      if (this.isCreatingFlow) {
+        return;
+      }
+      this.isCreatingFlow = true;
       this.$emit('toggle-crown-state', false);
-      const { clientX, clientY } = cellView;
+      const { clientX, clientY } = event;
       let point = null;
-      if (cellView){
+      if (event) {
         point = V(this.paper.viewport).toLocalPoint(clientX, clientY);
       }
       const flowPlaceholderDefinition = this.moddle.create('bpmn:SequenceFlow', {
         name: '',
         sourceRef: this.node.definition,
         targetRef: {
-          x: x ? x : point.x,
-          y: y ? y : point.y,
+          x: point.x,
+          y: point.y,
         },
       });
 
@@ -81,6 +88,9 @@ export default {
         flowPlaceholderDefinition,
         this.moddle.create('bpmndi:BPMNEdge'),
       ));
+      this.$nextTick(() => {
+        this.isCreatingFlow = false;
+      });
     },
   },
   created() {

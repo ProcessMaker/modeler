@@ -34,6 +34,28 @@
 <script>
 
 import { escape as lodashEscape } from 'lodash';
+import __asset_0 from './../../assets/documenting/action-by-email.svg';
+import __asset_1 from './../../assets/documenting/bamboohr.svg';
+import __asset_2 from './../../assets/documenting/data-connector.svg';
+import __asset_3 from './../../assets/documenting/data-object.svg';
+import __asset_4 from './../../assets/documenting/data-store.svg';
+import __asset_5 from './../../assets/documenting/docusign.svg';
+import __asset_6 from './../../assets/documenting/end-event.svg';
+import __asset_7 from './../../assets/documenting/flowgenie.svg';
+import __asset_8 from './../../assets/documenting/generic-gateway.svg';
+import __asset_9 from './../../assets/documenting/github.svg';
+import __asset_10 from './../../assets/documenting/idp.svg';
+import __asset_11 from './../../assets/documenting/intermediate-event.svg';
+import __asset_12 from './../../assets/documenting/pdf.svg';
+import __asset_13 from './../../assets/documenting/pool.svg';
+import __asset_14 from './../../assets/documenting/send-email.svg';
+import __asset_15 from './../../assets/documenting/slack-notification.svg';
+import __asset_16 from './../../assets/documenting/slack.svg';
+import __asset_17 from './../../assets/documenting/start-event.svg';
+import __asset_18 from './../../assets/documenting/table.svg';
+import __asset_19 from './../../assets/documenting/task.svg';
+import __asset_20 from './../../assets/documenting/text-annotation.svg';
+import __asset_21 from './../../assets/documenting/gateway.svg';
 
 export default {
   name: 'NodeDocumentation',
@@ -52,28 +74,28 @@ export default {
         y: 0,
       },
       event: null,
-      actionsByEmailIcon: require('./../../assets/documenting/action-by-email.svg'),
-      bamboohrIcon: require('./../../assets/documenting/bamboohr.svg'),
-      dataConnectorIcon: require('./../../assets/documenting/data-connector.svg'),
-      dataObjectIcon: require('./../../assets/documenting/data-object.svg'),
-      dataStoreIcon: require('./../../assets/documenting/data-store.svg'),
-      docusignIcon: require('./../../assets/documenting/docusign.svg'),
-      endEventIcon: require('./../../assets/documenting/end-event.svg'),
-      flowgenieIcon: require('./../../assets/documenting/flowgenie.svg'),
-      genericGatewayIcon: require('./../../assets/documenting/generic-gateway.svg'),
-      githubIcon: require('./../../assets/documenting/github.svg'),
-      idpIcon: require('./../../assets/documenting/idp.svg'),
-      intermediateEventIcon: require('./../../assets/documenting/intermediate-event.svg'),
-      pdfIcon: require('./../../assets/documenting/pdf.svg'),
-      poolIcon: require('./../../assets/documenting/pool.svg'),
-      sendEmailIcon: require('./../../assets/documenting/send-email.svg'),
-      slackNotificationIcon: require('./../../assets/documenting/slack-notification.svg'),
-      slackIcon: require('./../../assets/documenting/slack.svg'),
-      startEventIcon: require('./../../assets/documenting/start-event.svg'),
-      tableIcon: require('./../../assets/documenting/table.svg'),
-      taskIcon: require('./../../assets/documenting/task.svg'),
-      textAnnotationIcon: require('./../../assets/documenting/text-annotation.svg'),
-      gatewayIcon: require('./../../assets/documenting/gateway.svg'),
+      actionsByEmailIcon: __asset_0,
+      bamboohrIcon: __asset_1,
+      dataConnectorIcon: __asset_2,
+      dataObjectIcon: __asset_3,
+      dataStoreIcon: __asset_4,
+      docusignIcon: __asset_5,
+      endEventIcon: __asset_6,
+      flowgenieIcon: __asset_7,
+      genericGatewayIcon: __asset_8,
+      githubIcon: __asset_9,
+      idpIcon: __asset_10,
+      intermediateEventIcon: __asset_11,
+      pdfIcon: __asset_12,
+      poolIcon: __asset_13,
+      sendEmailIcon: __asset_14,
+      slackNotificationIcon: __asset_15,
+      slackIcon: __asset_16,
+      startEventIcon: __asset_17,
+      tableIcon: __asset_18,
+      taskIcon: __asset_19,
+      textAnnotationIcon: __asset_20,
+      gatewayIcon: __asset_21,
     };
   },
   methods: {

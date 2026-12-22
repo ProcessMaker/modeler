@@ -11,7 +11,9 @@
     :process-node="processNode"
     :plane-elements="planeElements"
     :is-rendering="isRendering"
-    v-on="$listeners"
+    @add-node="$emit('add-node', $event)"
+
+    v-bind="crownBindAttrs"
   />
 </template>
 
@@ -28,6 +30,7 @@ import highlightConfig from '@/mixins/highlightConfig';
 import store from '@/store';
 import { canAddBoundaryEventToTarget } from '@/boundaryEventValidation';
 import { getBoundaryEventData } from '@/components/nodes/boundaryEvent/boundaryEventUtils';
+import nodeCrownForward from '@/mixins/nodeCrownForward';
 
 export default {
   components: {
@@ -47,7 +50,7 @@ export default {
     'isRendering',
     'isActive',
   ],
-  mixins: [highlightConfig, portsConfig, hideLabelOnDrag],
+  mixins: [highlightConfig, portsConfig, hideLabelOnDrag, nodeCrownForward],
   data() {
     return {
       shape: null,

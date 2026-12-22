@@ -62,8 +62,11 @@ export default {
     };
   },
   inheritAttrs: false,
-  props: ['value'],
+  props: ['value', 'modelValue'],
   computed: {
+    boundValue() {
+      return this.value ?? this.modelValue ?? '{}';
+    },
     processList() {
       const list = this.filterValidProcesses(this.processes) || [];
       if (this.selectedProcessInfo && !list.find(p => p.id === this.selectedProcessInfo.id)) {
@@ -99,15 +102,28 @@ export default {
     processList() {
       this.loadBpmnValues();
     },
-    value: {
+    boundValue: {
       handler() {
-        this.config = JSON.parse(this.value);
+        this.config = this.parseConfig(this.boundValue);
         this.loadSelectedProcessInfo();
       },
       immediate: true,
     },
   },
   methods: {
+    parseConfig(raw) {
+      if (!raw) {
+        return {};
+      }
+      if (typeof raw === 'object') {
+        return raw;
+      }
+      try {
+        return JSON.parse(raw);
+      } catch (e) {
+        return {};
+      }
+    },
     searchChange(filter) {
       this.loadProcessesDebounced(filter);
     },
@@ -171,6 +187,7 @@ export default {
       };
       const stringValue = JSON.stringify(emit);
       this.$emit('input', stringValue);
+      this.$emit('update:modelValue', stringValue);
     },
     containsMultipleProcesses(process) {
       return uniqBy(process.events, 'ownerProcessId').length > 1;

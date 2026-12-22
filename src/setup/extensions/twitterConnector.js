@@ -1,5 +1,6 @@
 import Task from '@/components/nodes/task/task';
 import idConfigSettings from '@/components/inspectors/idConfigSettings';
+import __asset_0 from '@/assets/toolpanel/task.svg';
 
 window.ProcessMaker.EventBus.$on('modeler-init', ({ registerNode }) => {
   /* Add a custom node example */
@@ -17,7 +18,7 @@ window.ProcessMaker.EventBus.$on('modeler-init', ({ registerNode }) => {
     bpmnType: 'bpmn:ServiceTask',
     control: true,
     category: 'Social',
-    icon: require('@/assets/toolpanel/task.svg'),
+    icon: __asset_0,
     label: 'Send Tweet',
     implementation,
     definition(moddle) {

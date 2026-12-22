@@ -90,6 +90,9 @@ export default {
       type: Object,
       required: true,
     },
+    modelValue: {
+      type: Object,
+    },
     conditionId: {
       type: String,
       required: true,
@@ -118,7 +121,9 @@ export default {
   },
   computed: {
     node() {
-      return this.$root.$children[0].$refs.modeler.highlightedNode.definition;
+      const modeler = window.ProcessMaker?.$modeler
+        || this.$root?.$refs?.modeler;
+      return modeler?.highlightedNode?.definition;
     },
     externalUrlHelperText() {
       return this.$t('URL where the request will redirect. Supports Mustache:') + ' {{APP_URL}}, {{_request.id}}, {{_user.id}}, ' + this.$t('process variables.');
@@ -190,6 +195,7 @@ export default {
       };
 
       this.$emit('input', conditionData);
+      this.$emit('update:modelValue', conditionData);
     },
     onDuplicateCondition() {
       this.$emit('duplicate', this.conditionId);

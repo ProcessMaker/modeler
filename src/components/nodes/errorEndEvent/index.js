@@ -13,17 +13,20 @@ export default merge(cloneDeep(endEventConfig), {
   control: false,
   label: defaultNames[id],
   definition(moddle, $t) {
+    const error = moddle.create('bpmn:Error', {
+      name: $t('Error'),
+    });
     return moddle.create('bpmn:EndEvent', {
       name: $t(defaultNames[id]),
       eventDefinitions: [
-        moddle.create('bpmn:ErrorEventDefinition'),
+        moddle.create('bpmn:ErrorEventDefinition', { errorRef: error }),
       ],
     });
   },
   inspectorData(node) {
     return Object.entries(node.definition).reduce((data, [key, value]) => {
       if (key === 'eventDefinitions') {
-        data.errorName = value[0].get('errorRef').name;
+        data.errorName = value[0]?.get('errorRef')?.name || '';
       } else {
         data[key] = value;
       }
@@ -31,7 +34,7 @@ export default merge(cloneDeep(endEventConfig), {
       return data;
     }, {});
   },
-  inspectorHandler(value, node, setNodeProp) {
+  inspectorHandler(value, node, setNodeProp, moddle) {
     for (const key in omit(value, ['$type', 'eventDefinitions', 'errorName'])) {
       if (node.definition[key] === value[key]) {
         continue;
@@ -42,7 +45,12 @@ export default merge(cloneDeep(endEventConfig), {
       setNodeProp(node, key, value[key]);
     }
 
-    const error = node.definition.get('eventDefinitions')[0].errorRef;
+    const eventDefinition = node.definition.get('eventDefinitions')[0];
+    let error = eventDefinition.errorRef;
+    if (!error) {
+      error = moddle.create('bpmn:Error', { name: value.errorName || '' });
+      eventDefinition.errorRef = error;
+    }
     if (error.name !== value.errorName) {
       error.name = value.errorName;
       window.ProcessMaker.EventBus.$emit('multiplayer-updateInspectorProperty', {

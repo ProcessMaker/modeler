@@ -1,9 +1,6 @@
-import Vue from 'vue';
-import Vuex from 'vuex';
+import { createStore } from 'vuex';
 import flatten from 'lodash/flatten';
 import uniq from 'lodash/uniq';
-
-Vue.use(Vuex);
 
 function setDefinitionPropertyReactive(definition, key, value) {
   if (Object.hasOwn(definition, key)) {
@@ -12,7 +9,7 @@ function setDefinitionPropertyReactive(definition, key, value) {
   }
 
   delete Object.getPrototypeOf(definition)[key];
-  Vue.set(definition, key, value);
+  definition[key] = value;
 }
 
 function removeRef(state, ref, callBack) {
@@ -25,7 +22,7 @@ function removeRef(state, ref, callBack) {
   });
 }
 
-export default new Vuex.Store({
+export default createStore({
   state: {
     graph: null,
     paper: null,
@@ -104,13 +101,13 @@ export default new Vuex.Store({
     },
     updateNodeProp(state, { node, key, value }) {
       if (key == 'id' && node.definition.id !== value) {
-        if (state.nodes.some(node => node.definition.id === value)) {
+        if (state.nodes.some(n => n.definition.id === value)) {
           return;
         }
       }
       setDefinitionPropertyReactive(node.definition, key, value);
       if (value == null) {
-        Vue.delete(node.definition, key);
+        delete node.definition[key];
       }
     },
     clearNodes(state) {
@@ -125,7 +122,6 @@ export default new Vuex.Store({
         .filter(node => node.type === 'processmaker-modeler-pool')
         .map(node => node.id);
       state.highlightedNodes = highlightedNodes
-        // remove from selection the selected child nodes in the pool
         .filter(node => {
           if (node.pool && node.pool.component.node.id) {
             return !selectedPoolsIds.includes(node.pool.component.node.id);
@@ -134,10 +130,6 @@ export default new Vuex.Store({
         });
     },
     addNode(state, node) {
-      /* Add an unchanging ID that Vue can use to track the component
-       * (used in v-for when rendering the node). Relying on the
-       * definition ID will cause issues as the user can change the
-       * ID of elements. */
       node._modelerId = '_modelerId_' + node.definition.get('id');
 
       state.nodes.push(node);
@@ -164,18 +156,17 @@ export default new Vuex.Store({
     setGlobalProcesses(state, globalProcesses) {
       state.globalProcesses = globalProcesses;
     },
-    // Copy Nodes to the clipboard or in this case, to the state
     setCopiedElements(state, elements) {
       state.copiedElements = elements;
     },
     setClientLeftPaper(state, status) {
       state.clientLeftPaper = status;
     },
-    enableMultiplayer(state, value){
+    enableMultiplayer(state, value) {
       state.isMultiplayer = value;
     },
-    reset(state, payload){
-      Object.assign(state,{
+    reset(state, payload) {
+      Object.assign(state, {
         graph: null,
         paper: null,
         highlightedNodes: [],

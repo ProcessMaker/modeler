@@ -81,6 +81,10 @@ export default {
       type: String,
       default: '',
     },
+    modelValue: {
+      type: String,
+      default: '',
+    },
     helper: {
       type: String,
       default: '',
@@ -148,7 +152,9 @@ export default {
       return list;
     },
     node() {
-      return this.$root.$children[0].$refs.modeler.highlightedNode.definition;
+      const modeler = window.ProcessMaker?.$modeler
+        || this.$root?.$refs?.modeler;
+      return modeler?.highlightedNode?.definition;
     },
     computedHelper() {
       if (this.helper) {
@@ -249,6 +255,7 @@ export default {
         value: this.urlModel[this.destinationType],
       });
       this.$emit('input', data);
+      this.$emit('update:modelValue', data);
 
       this.$nextTick(() => {
         this.handleInterstitial(newType);
@@ -297,6 +304,7 @@ export default {
         value,
       });
       this.$emit('input', data);
+      this.$emit('update:modelValue', data);
     },
     onProcessInput(event) {
       this.anotherProcess = event;

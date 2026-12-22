@@ -12,7 +12,7 @@
     <b-popover
       target="aiAssetButton"
       triggers="click"
-      :show.sync="showPopover"
+      v-model:show="showPopover"
       :title="$t('Create your assets with AI')"
       placement="auto"
     >
@@ -34,6 +34,7 @@
 </template>
 <script>
 import InlineSvg from 'vue-inline-svg';
+import __asset_0 from '@/assets/proceC2.svg';
 
 export default {
   name: 'CreateAssetsButton',
@@ -42,7 +43,7 @@ export default {
   },
   data() {
     return {
-      proceC2Icon: require('@/assets/proceC2.svg'),
+      proceC2Icon: __asset_0,
       showPopover: false,
     };
   },

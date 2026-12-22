@@ -13,6 +13,8 @@
 
 <script>
 import InlineSvg from 'vue-inline-svg';
+import __asset_0 from '@/assets/topRail/validate-close.svg';
+import __asset_1 from '@/assets/topRail/validate-open.svg';
 
 export default {
   components: {
@@ -21,8 +23,8 @@ export default {
   data() {
     return {
       isOpen: false,
-      validateCloseIcon: require('@/assets/topRail/validate-close.svg'),
-      validateOpenIcon: require('@/assets/topRail/validate-open.svg'),
+      validateCloseIcon: __asset_0,
+      validateOpenIcon: __asset_1,
     };
   },
   methods: {

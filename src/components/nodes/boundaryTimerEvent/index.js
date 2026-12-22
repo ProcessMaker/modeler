@@ -6,6 +6,7 @@ import advancedAccordionConfig from '@/components/inspectors/advancedAccordionCo
 import documentationAccordionConfig from '@/components/inspectors/documentationAccordionConfig';
 import { defaultDurationTimerEvent } from '@/constants';
 import { omit, cloneDeep, merge } from 'lodash';
+import __asset_0 from '@/assets/toolpanel/boundary-timer-event.svg';
 
 export const id = 'processmaker-modeler-boundary-timer-event';
 
@@ -24,7 +25,7 @@ export default merge(cloneDeep(boundaryEventConfig), {
   component,
   control: false,
   label: 'Boundary Timer Event',
-  icon: require('@/assets/toolpanel/boundary-timer-event.svg'),
+  icon: __asset_0,
   definition(moddle, $t) {
     return moddle.create('bpmn:BoundaryEvent', {
       name: $t('Boundary Timer Event'),

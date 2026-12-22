@@ -5,6 +5,7 @@ import cloneDeep from 'lodash/cloneDeep';
 import interruptingToggleConfig from '../boundaryEvent/interruptingToggleInspector';
 import advancedAccordionConfig from '@/components/inspectors/advancedAccordionConfig';
 import documentationAccordionConfig from '@/components/inspectors/documentationAccordionConfig';
+import __asset_0 from '@/assets/toolpanel/boundary-escalation-event.svg';
 
 export const id = 'processmaker-modeler-boundary-escalation-event';
 
@@ -13,7 +14,7 @@ export default merge(cloneDeep(boundaryEventConfig), {
   component,
   control: false,
   label: 'Boundary Escalation Event',
-  icon: require('@/assets/toolpanel/boundary-escalation-event.svg'),
+  icon: __asset_0,
   definition(moddle, $t) {
     return moddle.create('bpmn:BoundaryEvent', {
       name: $t('Boundary Escalation Event'),

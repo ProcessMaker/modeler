@@ -2,7 +2,7 @@
   <crown-button
     id="lane-above-button"
     aria-label="Add lane above icon"
-    v-on="$listeners"
+    v-bind="$attrs"
     :width="25"
   >
     <font-awesome-icon :icon="['fpm', 'fa-lane-above']"/>

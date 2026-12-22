@@ -12,7 +12,9 @@
     :plane-elements="planeElements"
     :is-rendering="isRendering"
     :dropdown-data="dropdownData"
-    v-on="$listeners"
+    @add-node="$emit('add-node', $event)"
+
+    v-bind="crownBindAttrs"
   />
 </template>
 
@@ -23,6 +25,7 @@ import hideLabelOnDrag from '@/mixins/hideLabelOnDrag';
 import portsConfig from '@/mixins/portsConfig';
 import { getDataObjectShape } from './shape';
 import documentingIcons from '@/mixins/documentingIcons';
+import nodeCrownForward from '@/mixins/nodeCrownForward';
 import store from '@/store';
 
 
@@ -44,7 +47,7 @@ export default {
     'planeElements',
     'isRendering',
   ],
-  mixins: [highlightConfig, hideLabelOnDrag, portsConfig, documentingIcons],
+  mixins: [highlightConfig, hideLabelOnDrag, portsConfig, documentingIcons, nodeCrownForward],
   data() {
     return {
       shape: null,

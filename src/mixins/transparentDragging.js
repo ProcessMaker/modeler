@@ -16,7 +16,7 @@ export default {
         this.addTransparency(model);
       });
 
-      this.$on('node-added', (node) => {
+      window.ProcessMaker.EventBus.$on('modeler:node-added', (node) => {
         const nodeId = node.definition.id;
         const element = this.getElementByNodeId(nodeId);
         const view = this.paper.findViewByModel(element);

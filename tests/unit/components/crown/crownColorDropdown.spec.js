@@ -1,6 +1,6 @@
-import { createLocalVue, shallowMount } from '@vue/test-utils';
+import { shallowMount } from '@vue/test-utils';
 import crownColorDropdown from '@/components/crown/crownButtons/crownColorDropdown';
-import BootstrapVue from 'bootstrap-vue';
+import BootstrapPlugin from '@/components/bootstrap';
 import { baseNodeColors } from '@/components/nodeColors';
 
 jest.mock('../../../../src/store.js', () => {
@@ -11,21 +11,25 @@ describe('crownColorDropdown.vue', () => {
   let wrapper;
   let store;
   let node;
-  const localVue = createLocalVue();
-
-  localVue.use(BootstrapVue);
 
   beforeEach(async() => {
     store = jest.requireMock('../../../../src/store.js');
     node = { definition: { get(){} } };
     wrapper = shallowMount(crownColorDropdown, {
-      localVue,
-      propsData: {
+      props: {
         dropdownOpen: true,
         node,
       },
-      mocks: {
-        $t(){},
+      global: {
+        plugins: [BootstrapPlugin],
+        mocks: {
+          $t: (key) => key,
+        },
+        stubs: {
+          'crown-button': true,
+          'sketch-picker': true,
+          'icon-selector': true,
+        },
       },
     });
   });

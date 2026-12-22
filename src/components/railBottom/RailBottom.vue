@@ -39,8 +39,10 @@
       <Controls
         v-show="showComponent"
         :nodeTypes="nodeTypes"
+        :explorer-open="explorerOpen"
         @onCreateElement="onCreateElementHandler"
         @onSetCursor="onSetCursorHandler"
+        @toggle-explorer="$emit('toggle-explorer')"
         ref="controlBox"
       />
     </div>
@@ -70,7 +72,9 @@ export default {
     isRendering: Boolean,
     nodeTypes: Array,
     panMode: Boolean,
+    explorerOpen: { type: Boolean, default: false },
   },
+  emits: ['toggle-explorer', 'load-xml', 'clearSelection', 'set-cursor', 'onCreateElement', 'set-pan-mode'],
   data() {
     return {
       overlap: false,

@@ -24,7 +24,12 @@ export default {
   async mounted() {
     await this.$nextTick();
 
-    this.$once('click', () => {
+    let armed = false;
+    this.shape.listenTo(this.paper, 'element:pointerclick', (cellView) => {
+      if (armed || cellView.model !== this.shape) {
+        return;
+      }
+      armed = true;
       this.shape.once('change:position', this.hideLabel);
     });
     this.shape.listenTo(this.paper, 'cell:pointerup blank:pointerup', this.showLabel);

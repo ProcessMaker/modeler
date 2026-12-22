@@ -32,6 +32,9 @@ export default {
     value: {
       type: Object,
     },
+    modelValue: {
+      type: Object,
+    },
     typeHelper: {
       type: String,
       default: 'Select the type of delay',
@@ -43,19 +46,22 @@ export default {
     CycleExpression,
   },
   computed: {
+    boundValue() {
+      return this.value || this.modelValue || { type: 'timeDuration', body: '' };
+    },
     component() {
       return types[this.timerPropertyName];
     },
     timerProperty: {
       get() {
-        return this.value.body;
+        return this.boundValue.body;
       },
       set(timerProperty) {
-        this.emitChange(this.value.type, timerProperty);
+        this.emitChange(this.boundValue.type, timerProperty);
       },
     },
     timerPropertyName() {
-      return this.value.type;
+      return this.boundValue.type;
     },
   },
   methods: {
@@ -76,6 +82,7 @@ export default {
     },
     emitChange(type, body) {
       this.$emit('input', { type, body });
+      this.$emit('update:modelValue', { type, body });
     },
   },
 };

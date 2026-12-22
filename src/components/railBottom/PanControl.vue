@@ -11,6 +11,7 @@
 
 <script>
 import InlineSvg from 'vue-inline-svg';
+import __asset_0 from '@/assets/railBottom/pan-icon.svg';
 export default {
   components: {
     InlineSvg,
@@ -23,7 +24,7 @@ export default {
   },
   data() {
     return {
-      icon: require('@/assets/railBottom/pan-icon.svg'),
+      icon: __asset_0,
     };
   },
 };

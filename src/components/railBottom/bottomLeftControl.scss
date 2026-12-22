@@ -24,9 +24,12 @@
     border-radius: 4px;
     cursor: pointer;
 
-    & > svg {
+    & > svg,
+    svg {
       fill: #333344;
-      width: 100%;
+      width: 20px;
+      height: auto;
+      max-height: 20px;
     }
 
     &:hover:not(.mini-paper-button-active) {
@@ -41,7 +44,9 @@
     &-active {
       background-color: #DEEBFF;
 
-      & > svg {
+      & > svg,
+      svg,
+      svg path {
         fill: #1264AA;
       }
     }

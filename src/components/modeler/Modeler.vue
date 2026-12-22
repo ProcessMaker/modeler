@@ -28,6 +28,14 @@
       @action="handleToolbarAction"
       @onGenerateAssets="onGenerateAssets()"
     />
+    <ExplorerRail
+      v-if="showComponent && explorerRailOpen"
+      :node-types="nodeTypes"
+      :pm-block-nodes="pmBlockNodes"
+      @set-cursor="cursor = $event"
+      @onCreateElement="onCreateElementHandler"
+      @close="onExplorerRailClose"
+    />
     <b-row class="modeler h-100">
       <b-tooltip
         v-if="tooltipTarget"
@@ -35,15 +43,8 @@
         :target="getTooltipTarget"
         :title="tooltipTitle"
       />
-      <explorer-rail
-        v-if="showComponent"
-        :node-types="nodeTypes"
-        :pm-block-nodes="pmBlockNodes"
-        @set-cursor="cursor = $event"
-        @onCreateElement="onCreateElementHandler"
-      />
       <b-col
-        class="paper-container h-100 pr-4"
+        class="paper-container h-100 pr-4 order-1"
         ref="paper-container"
         :class="[cursor, { 'grabbing-cursor' : panMode && panning, 'grab-cursor' : panMode && !panning }]"
         :style="{ width: parentWidth, height: parentHeight }"
@@ -87,16 +88,16 @@
         ref="inspector-button"
         v-show="showComponent && showInspectorButton"
         :showInspector="isOpenInspector"
-        @toggleInspector="[handleToggleInspector($event), setInspectorButtonPosition($event)]"
+        @toggleInspector="onToggleInspector"
         :style="{ right: inspectorButtonRight + 'px', top: inspectorButtonTopHeight + 'px' }"
       />
 
       <PreviewPanel ref="preview-panel"
-        @togglePreview="[handleTogglePreview($event), setInspectorButtonPosition($event)]"
-        @previewResize="[onMouseMove($event), setInspectorButtonPosition($event)]"
+        @togglePreview="onTogglePreview"
+        @previewResize="onPreviewResize"
         @startResize="onStartPreviewResize"
         @stopResize="onMouseUp"
-        :visible="isOpenPreview && !(highlightedNodes.length > 1)"
+        :visible="isOpenPreview && !(highlightedNodes.length > 1) && !isOpenInspector"
         :nodeRegistry="nodeRegistry"
         :previewConfigs="previewConfigs"
         :panelWidth="previewPanelWidth"
@@ -104,22 +105,24 @@
 
       <NodeDocumentation ref="nodeDocumentation"/>
 
-      <InspectorPanel
-        v-if="showComponent"
-        ref="inspector-panel"
-        v-show="isOpenInspector && !(highlightedNodes.length > 1)"
+      <div
+        v-if="showInspectorPanel"
+        class="inspector-rail h-100"
         :style="{ height: parentHeight }"
-        :nodeRegistry="nodeRegistry"
-        :moddle="moddle"
-        :definitions="definitions"
-        :processNode="processNode"
-        @save-state="pushToUndoStack"
-        class="inspector h-100"
-        :parent-height="parentHeight"
-        :canvas-drag-position="canvasDragPosition"
-        @shape-resize="shapeResize(false)"
-        @toggleInspector="[handleToggleInspector($event), setInspectorButtonPosition($event)]"
-      />
+      >
+        <InspectorPanel
+          ref="inspector-panel"
+          :nodeRegistry="nodeRegistry"
+          :moddle="moddle"
+          :definitions="definitions"
+          :processNode="processNode"
+          @save-state="pushToUndoStack"
+          :parent-height="parentHeight"
+          :canvas-drag-position="canvasDragPosition"
+          @shape-resize="shapeResize(false)"
+          @toggleInspector="onToggleInspector"
+        />
+      </div>
 
       <component
         v-for="node in nodes"
@@ -151,7 +154,7 @@
         :custom-dropdown-data="customDropdownData"
         @add-node="addNode"
         @remove-node="removeNode"
-        @previewNode="[handlePreview($event), setInspectorButtonPosition($event)]"
+        @previewNode="onPreviewNode"
         @set-cursor="cursor = $event"
         @set-pool-target="poolTarget = $event"
         @unset-pools="unsetPools"
@@ -184,6 +187,8 @@
         @set-cursor="cursor = $event"
         @onCreateElement="onCreateElementHandler"
         @set-pan-mode="panMode = $event"
+        :explorer-open="explorerRailOpen"
+        @toggle-explorer="toggleExplorerRail"
       />
 
       <selection
@@ -209,7 +214,8 @@
 
 <script>
 import { shapes } from 'jointjs';
-import Vue from 'vue';
+import { getCurrentInstance, markRaw } from 'vue';
+import rawJointShape from '@/mixins/rawJointShape';
 import NodeDocumentation from '../documenting/NodeDocumentation.vue';
 import _ from 'lodash';
 import { dia } from 'jointjs';
@@ -228,6 +234,7 @@ import store from '@/store';
 import nodeTypesStore from '@/nodeTypesStore';
 import InspectorButton from '@/components/inspectors/inspectorButton/InspectorButton.vue';
 import InspectorPanel from '@/components/inspectors/InspectorPanel';
+import { INSPECTOR_RAIL_WIDTH } from '@/components/inspectors/inspectorConstants';
 import PreviewPanel from '@/components/inspectors/PreviewPanel';
 import undoRedoStore from '@/undoRedoStore';
 import { Linter } from 'bpmnlint';
@@ -400,6 +407,7 @@ export default {
       miniMapOpen: false,
       panelsCompressed: false,
       isOpenInspector: false,
+      explorerRailOpen: false,
       isOpenPreview: false,
       panMode: false,
       panning: false,
@@ -496,9 +504,16 @@ export default {
     },
     highlightedNodes() {
       this.applyPreviewVisibilityForSelection();
+      this.applyInspectorVisibilityForSelection();
       if (window.ProcessMaker?.EventBus) {
         window.ProcessMaker.EventBus.$emit('modeler:highlightedNodes', this.highlightedNodes);
       }
+    },
+    'nodes.length'() {
+      this.$nextTick(() => {
+        this.flushModelerView();
+        setTimeout(() => this.ensurePaperCellViews(), 0);
+      });
     },
     creatingNewNode() {
       if (this.creatingNewNode) {
@@ -532,6 +547,15 @@ export default {
     },
     noElementsSelected() {
       return this.highlightedNodes.filter(node => !node.isType('processmaker-modeler-process')).length === 0;
+    },
+    showInspectorPanel() {
+      return this.showComponent
+        && this.isOpenInspector
+        && this.highlightedNodes.length <= 1;
+    },
+    inspectorSelectionKey() {
+      const node = this.highlightedNodes[0];
+      return node ? node._modelerId : '';
     },
     tooltipTitle() {
       if (this.tooltipTarget) {
@@ -567,11 +591,19 @@ export default {
       const svgString = (new XMLSerializer()).serializeToString(svg);
       return svgString;
     },
+    /**
+     * Vue 3 component refs return the instance; unwrap to DOM element when needed.
+     */
+    getPaperContainerEl() {
+      const ref = this.$refs['paper-container'];
+      if (!ref) return null;
+      return ref.$el || ref;
+    },
     mountedInit() {
       store.commit('setReadOnly', this.readOnly);
       store.commit('setForDocumenting', this.forDocumenting);
       store.commit('setForPrinting', this.forPrinting);
-      this.graph = new dia.Graph();
+      this.graph = markRaw(new dia.Graph());
       store.commit('setGraph', this.graph);
       this.graph.set('interactiveFunc', cellView => {
         const isPoolEdge = cellView.model.get('type') === 'standard.EmbeddedImage';
@@ -581,8 +613,71 @@ export default {
         };
       });
 
-      this.paperManager = PaperManager.factory(this.$refs.paper, this.graph.get('interactiveFunc'), this.graph);
+      this.paperManager = markRaw(PaperManager.factory(this.$refs.paper, this.graph.get('interactiveFunc'), this.graph));
       this.paper = this.paperManager.paper;
+      store.commit('setPaper', this.paper);
+
+      // Vue 3 node components mount asynchronously; shapes are added in
+      // mounted() after store updates. Paper can miss the graph `add` event
+      // unless we render the cell view explicitly.
+      this._onGraphCellAdd = (cell) => {
+        this.renderGraphCellView(cell);
+        this.$nextTick(() => {
+          this.renderGraphCellView(cell);
+        });
+      };
+      this.graph.on('add', this._onGraphCellAdd);
+    },
+    removeOrphanCellViews(cell) {
+      const paper = this.paper;
+      if (!paper?.el || !cell) {
+        return;
+      }
+      const view = paper.findViewByModel(cell);
+      const nodes = [...paper.el.querySelectorAll(`[model-id="${cell.id}"]`)];
+      nodes.forEach((node) => {
+        if (!view || node !== view.el) {
+          node.remove();
+        }
+      });
+    },
+    renderGraphCellView(cell) {
+      const paper = this.paper;
+      if (!paper || !cell) {
+        return;
+      }
+      if (paper._frozen) {
+        paper.unfreeze();
+      }
+      this.removeOrphanCellViews(cell);
+      if (!paper.findViewByModel(cell)) {
+        try {
+          paper.renderView(cell);
+        } catch (e) {
+          // eslint-disable-next-line no-console
+          console.warn('[modeler] failed to render cell view on add', cell?.id, e);
+        }
+      }
+      this.removeOrphanCellViews(cell);
+      paper.checkUnmountedViews?.();
+    },
+    async waitForNodeOnCanvas(node, maxAttempts = 60) {
+      for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+        await this.$nextTick();
+        const components = this.$refs.nodeComponent;
+        const component = Array.isArray(components)
+          ? components.find(c => c?.node === node)
+          : null;
+        const shape = component?.shape;
+        if (shape && this.graph.getCell(shape.id)) {
+          this.renderGraphCellView(shape);
+          if (this.paper.findViewByModel(shape)) {
+            return component;
+          }
+        }
+        await new Promise(resolve => requestAnimationFrame(resolve));
+      }
+      return null;
     },
     setCardPosition(docNode) {
       return { x: docNode.position.x, y: docNode.position.y };
@@ -716,7 +811,7 @@ export default {
         this.pointerUpHandler(event, cellView);
       }, this);
 
-      this.$refs['paper-container'].addEventListener('mouseenter', () => {
+      this.getPaperContainerEl().addEventListener('mouseenter', () => {
         store.commit('setClientLeftPaper', false);
       });
 
@@ -724,7 +819,7 @@ export default {
         this.pointerMoveHandler(event);
       });
 
-      this.$refs['paper-container'].addEventListener('mouseleave', () => {
+      this.getPaperContainerEl().addEventListener('mouseleave', () => {
         this.paperManager.removeEventHandler('blank:pointermove');
         store.commit('setClientLeftPaper', true);
       });
@@ -773,7 +868,7 @@ export default {
         this.pointerDowInShape(event, shape);
       });
 
-      this.$root.$on('replace-ai-node', (data) => {
+      window.ProcessMaker.EventBus.$on('replace-ai-node', (data) => {
         this.replaceAiNode(data);
       });
 
@@ -850,7 +945,11 @@ export default {
       this.currentCursorPosition = event.x;
     },
     onMouseUp(event) {
-      if (window.ProcessMaker.mouseDownDrag) {
+      const paperEl = this.getPaperContainerEl();
+      const overPaper = paperEl && paperEl.contains(event.target);
+      const pendingPaletteNode = nodeTypesStore.state.selectedNode;
+
+      if (overPaper && (window.ProcessMaker.mouseDownDrag || pendingPaletteNode)) {
         window.ProcessMaker.EventBus.$emit('custom-pointerclick', event);
         window.ProcessMaker.mouseDownDrag = false;
       }
@@ -884,8 +983,52 @@ export default {
       }
     },
     handleToggleInspector(value) {
-      this.showInspectorButton = !(value ?? true);
-      this.isOpenInspector = value;
+      const open = value ?? true;
+      this.showInspectorButton = !open;
+      this.isOpenInspector = open;
+      if (open) {
+        this.isOpenPreview = false;
+      }
+      this.$nextTick(() => {
+        this.updatePaperLayout();
+      });
+    },
+    flushModelerView() {
+      // After JointJS paper init, Modeler's reactive effect can stay dirty
+      // without the scheduler flushing. Invoke the update job directly.
+      const inst = this.$;
+      if (inst?.job) {
+        inst.job();
+      } else if (inst?.update) {
+        inst.update();
+      }
+      this.$forceUpdate();
+    },
+    toggleExplorerRail() {
+      this.explorerRailOpen = !this.explorerRailOpen;
+      if (window.__nodeTypesStore) {
+        window.__nodeTypesStore.state.explorerOpen = this.explorerRailOpen;
+      }
+      this.flushModelerView();
+    },
+    onExplorerRailClose() {
+      this.explorerRailOpen = false;
+      if (window.__nodeTypesStore) {
+        window.__nodeTypesStore.state.explorerOpen = false;
+      }
+      this.flushModelerView();
+    },
+    onToggleInspector(value) {
+      this.handleToggleInspector(value);
+      this.setInspectorButtonPosition();
+    },
+    onTogglePreview(value) {
+      this.handleTogglePreview(value);
+      this.setInspectorButtonPosition();
+    },
+    onPreviewResize(event) {
+      this.onMouseMove(event);
+      this.setInspectorButtonPosition();
     },
     handlePreview() {
       if (this.highlightedNodes.length != 1) {
@@ -894,8 +1037,13 @@ export default {
       this.$refs['preview-panel'].previewNode(true);
       this.handleTogglePreview(true) ;
     },
+    onPreviewNode(event) {
+      this.handlePreview(event);
+      this.setInspectorButtonPosition();
+    },
     handleTogglePreview(value) {
       this.isOpenPreview = value;
+      this.$nextTick(() => this.updatePaperLayout());
     },
     setInspectorButtonPosition() {
       if (this.isOpenInspector) {
@@ -1011,7 +1159,7 @@ export default {
       }
     },
     scrollToSelection() {
-      const containerRect = this.$refs['paper-container'].getBoundingClientRect();
+      const containerRect = this.getPaperContainerEl().getBoundingClientRect();
       const selector = this.$refs.selector;
       const selectorRect = selector.$el.getBoundingClientRect();
       // Scroll to the cloned elements only when they are not visible on the screen.
@@ -1195,7 +1343,8 @@ export default {
       this.collaboration = null;
     },
     highlightNode(node, event) {
-      if (!node || !this.highlightedNode) {
+      if (node == null) {
+        store.commit('highlightNode');
         return;
       }
 
@@ -1204,7 +1353,8 @@ export default {
         return;
       }
 
-      let isSameHighlightedNode = _.isEqual(node.id, this.highlightedNode.id);
+      let isSameHighlightedNode = this.highlightedNode
+        && _.isEqual(node.id, this.highlightedNode.id);
 
       if (!isSameHighlightedNode) {
         store.commit('highlightNode', node);
@@ -1252,7 +1402,14 @@ export default {
       this.translateConfig(nodeType.inspectorConfig[0]);
       addLoopCharacteristics(nodeType);
       this.nodeRegistry[nodeType.id] = nodeType;
-      Vue.component(nodeType.id, nodeType.component);
+      if (nodeType.component) {
+        const mixins = nodeType.component.mixins || [];
+        if (!mixins.includes(rawJointShape)) {
+          nodeType.component.mixins = [...mixins, rawJointShape];
+        }
+      }
+      const app = getCurrentInstance()?.appContext.app ?? this.$.appContext.app;
+      if (app) app.component(nodeType.id, nodeType.component);
       this.nodeTypes.push(nodeType);
 
       const types = Array.isArray(nodeType.bpmnType)
@@ -1284,8 +1441,15 @@ export default {
       this.translateConfig(pmBlockNode.inspectorConfig[0]);
       addLoopCharacteristics(pmBlockNode);
       this.nodeRegistry[pmBlockNode.id] = pmBlockNode;
+      if (pmBlockNode.component) {
+        const mixins = pmBlockNode.component.mixins || [];
+        if (!mixins.includes(rawJointShape)) {
+          pmBlockNode.component.mixins = [...mixins, rawJointShape];
+        }
+      }
 
-      Vue.component(pmBlockNode.id, pmBlockNode.component);
+      const app = getCurrentInstance()?.appContext.app ?? this.$.appContext.app;
+      if (app) app.component(pmBlockNode.id, pmBlockNode.component);
       this.pmBlockNodes.push(pmBlockNode);
 
       const types = Array.isArray(pmBlockNode.bpmnType)
@@ -1532,15 +1696,23 @@ export default {
     },
     async renderPaper() {
       this.isRendering = true;
-      await this.paperManager.performAtomicAction(async() => {
-        await this.waitForCursorToChange();
-        this.parse();
-        this.addPools();
-        this.setUpDiagram();
-      });
-      await this.paperManager.awaitScheduledUpdates();
-      this.isRendering = false;
-      this.$emit('parsed');
+      try {
+        await this.paperManager.performAtomicAction(async() => {
+          await this.waitForCursorToChange();
+          this.parse();
+          this.addPools();
+          this.setUpDiagram();
+        });
+        await this.paperManager.awaitScheduledUpdates();
+        this.$emit('parsed');
+      } finally {
+        // Always clear rendering flag — child render errors (e.g. screen-builder)
+        // previously left isRendering stuck true and blocked further loads.
+        this.isRendering = false;
+        this.flushModelerView?.();
+        this.ensurePaperCellViews?.();
+        this.keepDiagramInView?.();
+      }
     },
     async loadXML(xml = null) {
       let emitChangeEvent = false;
@@ -1651,8 +1823,8 @@ export default {
     toXML(cb) {
       this.moddle.toXML(this.definitions, { format: true }, cb);
     },
-    onCreateElementHandler({ event, control }) {
-      this.handleDrop({
+    async onCreateElementHandler({ event, control }) {
+      await this.handleDrop({
         clientX: event.clientX,
         clientY: event.clientY,
         control,
@@ -1680,6 +1852,9 @@ export default {
     },
 
     async handleDrop(data) {
+      if (!this.processNode && this.definitions) {
+        this.parse();
+      }
       const { clientX, clientY, control, nodeThatWillBeReplaced } = data;
       this.validateDropTarget({ clientX, clientY, control });
       if (!this.allowDrop) {
@@ -1706,6 +1881,7 @@ export default {
       await this.addNode(newNode);
 
       this.$emit('node-added', newNode);
+      window.ProcessMaker.EventBus.$emit('modeler:node-added', newNode);
 
       if (!nodeThatWillBeReplaced) {
         return;
@@ -1731,9 +1907,17 @@ export default {
     async selectNewNode(node) {
       await this.$nextTick();
       await this.paperManager.awaitScheduledUpdates();
-      const newNodeComponent = this.$refs.nodeComponent.find(component => component.node === node);
-      const view = newNodeComponent.shapeView;
-      await this.$refs.selector.selectElement(view);
+      const components = this.$refs.nodeComponent;
+      if (!components) {
+        return;
+      }
+      const newNodeComponent = Array.isArray(components)
+        ? components.find(component => component?.node === node)
+        : components;
+      if (!newNodeComponent?.shapeView) {
+        return;
+      }
+      await this.$refs.selector.selectElement(newNodeComponent.shapeView);
     },
     multiplayerHook(node, fromClient, isProcessRequested = false) {
       const blackList = [
@@ -1820,7 +2004,28 @@ export default {
         }
       }
     },
+    removeIncompleteGenericFlowsForSource(sourceDefinition) {
+      if (!sourceDefinition) {
+        return;
+      }
+      const incomplete = this.nodes.filter((existing) => {
+        if (existing.type !== genericFlowId) {
+          return false;
+        }
+        if (existing.definition.get('sourceRef') !== sourceDefinition) {
+          return false;
+        }
+        const targetRef = existing.definition.get('targetRef');
+        return !targetRef?.id;
+      });
+      incomplete.forEach((existing) => {
+        this.removeNodeProcedure(existing, { removeRelationships: false });
+      });
+    },
     async addNode(node, id = null, fromClient = false) {
+      if (node.type === genericFlowId) {
+        this.removeIncompleteGenericFlowsForSource(node.definition.get('sourceRef'));
+      }
       if (!node.pool) {
         node.pool = this.poolTarget;
       }
@@ -1835,6 +2040,11 @@ export default {
 
       store.commit('addNode', node);
       this.poolTarget = null;
+      // Ensure Modeler re-renders node components, then sync JointJS views.
+      this.flushModelerView();
+      await this.$nextTick();
+      this.flushModelerView();
+      await this.waitForNodeOnCanvas(node);
 
       // add processmaker-modeler-generic-flow
       if ([
@@ -1854,10 +2064,26 @@ export default {
       }
 
       return new Promise(resolve => {
-        setTimeout(() => {
+        const syncPaperViews = () => {
+          this.ensurePaperCellViews();
           this.pushToUndoStack();
           resolve();
+        };
+        this.$nextTick(() => {
+          requestAnimationFrame(() => {
+            this.ensurePaperCellViews();
+            requestAnimationFrame(syncPaperViews);
+          });
         });
+      });
+    },
+    ensurePaperCellViews() {
+      const graph = this.graph;
+      if (!graph) {
+        return;
+      }
+      graph.getCells().forEach((cell) => {
+        this.renderGraphCellView(cell);
       });
     },
     async addClonedNodes(nodes) {
@@ -2008,13 +2234,17 @@ export default {
     replaceGenericFlow({ actualFlow, genericFlow, targetNode }) {
       this.performSingleUndoRedoTransaction(async() => {
         await this.paperManager.performAtomicAction(async() => {
-          await this.highlightNode(null);
+          store.commit('highlightNode');
           await this.$nextTick();
           await store.commit('removeNode', genericFlow);
           await this.$nextTick();
           await this.addNode(actualFlow, genericFlow.definition.id);
           await this.$nextTick();
-          await this.highlightNode(targetNode);
+          if (targetNode) {
+            await this.highlightNode(targetNode);
+          }
+          await this.$nextTick();
+          this.applyInspectorVisibilityForSelection?.();
         });
       });
     },
@@ -2066,14 +2296,75 @@ export default {
       }
     },
     handleResize() {
-      const { clientWidth, clientHeight } = this.$el.parentElement;
-      this.parentWidth = clientWidth + 'px';
-      this.parentHeight = clientHeight + 'px';
+      this.updatePaperLayout();
+    },
+    updatePaperLayout() {
+      const parent = this.$el?.parentElement;
+      if (!parent) {
+        return;
+      }
+      const { clientWidth, clientHeight } = parent;
+      let rightRailWidth = 0;
 
-      this.paperManager.setPaperDimensions(clientWidth, clientHeight);
+      if (this.showInspectorPanel) {
+        rightRailWidth = INSPECTOR_RAIL_WIDTH;
+      }
+      if (this.isOpenPreview && this.highlightedNodes.length === 1) {
+        rightRailWidth = Math.max(rightRailWidth, this.previewPanelWidth);
+      }
+
+      const paperWidth = Math.max(0, clientWidth - rightRailWidth);
+      this.parentWidth = `${paperWidth}px`;
+      this.parentHeight = `${clientHeight}px`;
+
+      if (this.paperManager) {
+        this.paperManager.setPaperDimensions(paperWidth, clientHeight);
+        this.keepDiagramInView();
+      }
+    },
+    keepDiagramInView() {
+      const paper = this.paperManager?.paper;
+      if (!paper?.model) {
+        return;
+      }
+
+      const bbox = paper.model.getBBox();
+      if (!bbox || bbox.width <= 0 || bbox.height <= 0) {
+        return;
+      }
+
+      const size = paper.getComputedSize();
+      const padding = 24;
+      if (bbox.width + padding * 2 > size.width || bbox.height + padding * 2 > size.height) {
+        return;
+      }
+
+      const current = paper.translate();
+      let tx = current.tx;
+      let ty = current.ty;
+      const overflowRight = bbox.x + bbox.width + tx - (size.width - padding);
+      const overflowLeft = padding - (bbox.x + tx);
+      const overflowBottom = bbox.y + bbox.height + ty - (size.height - padding);
+      const overflowTop = padding - (bbox.y + ty);
+
+      if (overflowRight > 0) {
+        tx -= overflowRight;
+      } else if (overflowLeft > 0) {
+        tx += overflowLeft;
+      }
+
+      if (overflowBottom > 0) {
+        ty -= overflowBottom;
+      } else if (overflowTop > 0) {
+        ty += overflowTop;
+      }
+
+      if (tx !== current.tx || ty !== current.ty) {
+        this.paperManager.translate(tx, ty);
+      }
     },
     validateDropTarget({ clientX, clientY, control }) {
-      const { allowDrop, poolTarget } = getValidationProperties(clientX, clientY, control, this.paperManager.paper, this.graph, this.collaboration, this.$refs['paper-container']);
+      const { allowDrop, poolTarget } = getValidationProperties(clientX, clientY, control, this.paperManager.paper, this.graph, this.collaboration, this.getPaperContainerEl());
       this.allowDrop = allowDrop;
       this.poolTarget = poolTarget;
     },
@@ -2190,6 +2481,9 @@ export default {
         // is clicked over the shape
         if (cellView) {
           this.$refs.selector.selectElement(cellView, event.shiftKey);
+          if (!event?.shiftKey) {
+            this.$nextTick(() => this.applyInspectorVisibilityForSelection());
+          }
         } else {
           this.clearSelection();
         }
@@ -2608,6 +2902,20 @@ export default {
         this.isOpenPreview = this.isOpenPreview && this.validPreviewElements.includes(nodeType);
       }
     },
+    applyInspectorVisibilityForSelection() {
+      if (this.highlightedNodes.length !== 1 || !this.showComponent) {
+        return;
+      }
+      this.$nextTick(() => {
+        if (!this.isOpenInspector) {
+          this.handleToggleInspector(true);
+        } else {
+          this.isOpenPreview = false;
+          this.updatePaperLayout();
+        }
+        this.setInspectorButtonPosition();
+      });
+    },
     reset(payload) {
       this.$refs.selector.clearSelection();
 
@@ -2635,11 +2943,9 @@ export default {
     },
   },
   created() {
-    if (runningInCypressTest()) {
-      /* Add reference to store on window; this is used in testing to verify rendered nodes */
-      window.store = store;
-      window.undoRedoStore = undoRedoStore;
-    }
+    /* Expose stores for e2e / browser harness */
+    window.store = store;
+    window.undoRedoStore = undoRedoStore;
 
     this.$t = this.$t.bind(this);
     /**
@@ -2667,21 +2973,38 @@ export default {
       registerCustomDropdownData: this.registerCustomDropdownData,
     });
 
-    this.moddle = new BpmnModdle(this.extensions);
-    this.linter = new Linter(linterConfig);
-    this.xmlManager = new XMLManager(this.moddle);
+    this.moddle = markRaw(new BpmnModdle(this.extensions));
+    this.linter = markRaw(new Linter(linterConfig));
+    this.xmlManager = markRaw(new XMLManager(this.moddle));
     this.$emit('set-xml-manager', this.xmlManager);
   },
   mounted() {
-    this.mountedInit();
-    this.addEventHandlers();
-    this.registerCustomNodes();
-    this.initAI();
-    this.linkEditingInit();
-    this.initTransparentDragging();
-    this.test = true;
-    this.adjustPaperPosition();
-    this.safeRevalidate();
+    this._storeUnsubscribe = store.subscribe((mutation) => {
+      if (mutation.type === 'addNode') {
+        this.$nextTick(() => this.ensurePaperCellViews());
+        return;
+      }
+      if (['removeNode', 'clearNodes', 'reset'].includes(mutation.type)) {
+        this.$nextTick(() => {
+          this.flushModelerView();
+          setTimeout(() => this.ensurePaperCellViews(), 0);
+        });
+      }
+    });
+    try {
+      this.mountedInit();
+      this.addEventHandlers();
+      this.registerCustomNodes();
+      this.initAI();
+      this.linkEditingInit();
+      this.initTransparentDragging();
+      this.test = true;
+      this.adjustPaperPosition();
+      this.safeRevalidate();
+    } catch (e) {
+      // eslint-disable-next-line no-console
+      console.error('[Modeler] mounted bootstrap failed', e);
+    }
   },
 };
 </script>

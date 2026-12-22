@@ -5,6 +5,7 @@ import documentationAccordionConfig from '@/components/inspectors/documentationA
 import defaultNames from '@/components/nodes/task/defaultNames';
 import elementDestination from '@/components/inspectors/taskElementDestination';
 import conditionalRedirect from '@/components/inspectors/ConditionalRedirect/conditionalRedirect';
+import __asset_0 from '@/assets/toolpanel/manualTask.svg';
 
 export const taskHeight = 76;
 export const id = 'processmaker-modeler-manual-task';
@@ -15,7 +16,7 @@ export default {
   bpmnType: 'bpmn:ManualTask',
   control: false,
   category: 'BPMN',
-  icon: require('@/assets/toolpanel/manualTask.svg'),
+  icon: __asset_0,
   label: defaultNames[id],
   loopInspectorIndex: 1,
   definition(moddle, $t) {

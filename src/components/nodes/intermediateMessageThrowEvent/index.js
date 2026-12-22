@@ -5,6 +5,7 @@ import intermediateMessageEventConfig from '@/components/nodes/intermediateMessa
 import { messageSelector, default as messageEventDefinition } from '../messageEventDefinition';
 import defaultNames from '@/components/nodes/intermediateEvent/defaultNames';
 import messageThrowEventDataInputsConfig from '@/components/inspectors/messageThrowEventDataInputsConfig';
+import __asset_0 from '@/assets/toolpanel/intermediate-message-throw-event.svg';
 
 const id = 'processmaker-modeler-intermediate-message-throw-event';
 
@@ -15,7 +16,7 @@ export default merge(cloneDeep(intermediateMessageEventConfig), {
   control: false,
   bpmnType: 'bpmn:IntermediateThrowEvent',
   label: defaultNames[id],
-  icon: require('@/assets/toolpanel/intermediate-message-throw-event.svg'),
+  icon: __asset_0,
   definition(moddle, $t) {
     return moddle.create('bpmn:IntermediateThrowEvent', {
       name: $t(defaultNames[id]),

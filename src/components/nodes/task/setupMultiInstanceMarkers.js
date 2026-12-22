@@ -5,7 +5,7 @@ import loopIcon from '@/assets/loop.svg';
 const standardLoop = 'bpmn:StandardLoopCharacteristics';
 const multiInstanceLoop = 'bpmn:MultiInstanceLoopCharacteristics';
 
-export default function setupMultiInstanceMarkers(nodeDefinition, markers, $set, $delete) {
+export default function setupMultiInstanceMarkers(nodeDefinition, markers) {
   const loopCharacteristics = nodeDefinition.get('loopCharacteristics');
 
   const handledLoopTypes = [
@@ -14,15 +14,15 @@ export default function setupMultiInstanceMarkers(nodeDefinition, markers, $set,
   ];
 
   if (!loopCharacteristics || !handledLoopTypes.includes(loopCharacteristics.$type)) {
-    $delete(markers.bottomCenter, 'loopCharacteristics');
+    delete markers.bottomCenter.loopCharacteristics;
     return;
   }
 
   if (loopCharacteristics.$type === standardLoop) {
-    $set(markers.bottomCenter, 'loopCharacteristics', loopIcon);
+    markers.bottomCenter.loopCharacteristics = loopIcon;
     return;
   }
 
   const multiInstanceIcon = loopCharacteristics.isSequential ? sequentialIcon : parallelIcon;
-  $set(markers.bottomCenter, 'loopCharacteristics', multiInstanceIcon);
+  markers.bottomCenter.loopCharacteristics = multiInstanceIcon;
 }

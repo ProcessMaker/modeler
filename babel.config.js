@@ -1,7 +1,7 @@
 module.exports = {
   presets: [
-    '@vue/cli-plugin-babel/preset',
+    ['@babel/preset-env', { targets: { node: 'current' } }],
   ],
-  plugins: ['istanbul'],
+  plugins: process.env.NODE_ENV === 'test' ? ['istanbul'] : [],
   sourceType: 'unambiguous',
 };

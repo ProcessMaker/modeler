@@ -17,16 +17,25 @@ export default {
         };
       },
     },
+    modelValue: {
+      type: Object,
+      default() {
+        return {
+          isForCompensation: false,
+        };
+      },
+    },
   },
   name: 'MarkerFlags',
   data() {
     return {
-      isForCompensation: this.value.isForCompensation,
+      isForCompensation: (this.value || this.modelValue || {}).isForCompensation,
     };
   },
   watch: {
     isForCompensation(newVal) {
       this.$emit('input', { isForCompensation: newVal });
+      this.$emit('update:modelValue', { isForCompensation: newVal });
     },
   },
 };

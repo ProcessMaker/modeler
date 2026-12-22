@@ -1,10 +1,10 @@
 import { dia } from 'jointjs';
 
 export default class MiniMapManager {
-  #miniMap;
+  _miniMap;
 
   constructor(miniMap) {
-    this.#miniMap = miniMap;
+    this._miniMap = miniMap;
   }
 
   static factory(graph, element) {
@@ -20,7 +20,7 @@ export default class MiniMapManager {
   }
 
   get miniMap() {
-    return this.#miniMap;
+    return this._miniMap;
   }
 
   scaleMiniMap() {

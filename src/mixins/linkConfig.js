@@ -34,6 +34,7 @@ export default {
       vertices: null,
       anchorPointFunction: getDefaultAnchorPoint,
       onChangeWasFired: false,
+      linkConnectionFinalized: false,
     };
   },
   watch: {
@@ -340,13 +341,88 @@ export default {
         document.addEventListener('mouseup', this.emitSave);
       }
     },
-    updateLinkTarget({ clientX, clientY }) {
+    findTargetShapeAtClientPoint(clientX, clientY) {
       const localMousePosition = this.paper.clientToLocalPoint({ x: clientX, y: clientY });
+      const byZIndex = (a, b) => (b.get('z') || 0) - (a.get('z') || 0);
+      const isElementTarget = (model) => model && !model.isLink() && model !== this.shape;
 
-      /* Sort shapes by z-index descending; grab the shape on top (with the highest z-index) */
-      this.target = this.graph.findModelsFromPoint(localMousePosition).sort((shape1, shape2) => {
-        return shape2.get('z') - shape1.get('z');
-      })[0];
+      let candidates = this.graph
+        .findModelsFromPoint(localMousePosition)
+        .filter(isElementTarget)
+        .sort(byZIndex);
+
+      if (!candidates.length && this.paper.findViewsFromPoint) {
+        candidates = this.paper
+          .findViewsFromPoint(localMousePosition)
+          .map((view) => view.model)
+          .filter(isElementTarget)
+          .sort(byZIndex);
+      }
+
+      return candidates[0];
+    },
+    finalizeLinkConnection() {
+      if (this.linkConnectionFinalized || !this.isValidConnection) {
+        return;
+      }
+      this.linkConnectionFinalized = true;
+
+      this.disarmCompleteLinkInteraction();
+      if (this.target) {
+        resetShapeColor(this.target);
+      }
+      this.resetPaper();
+      this.completeLink();
+      this.updateWaypoints();
+      this.updateWaypoints.flush();
+
+      if (this.updateDefinitionLinks) {
+        this.updateDefinitionLinks();
+      }
+
+      if (
+        this.linkView &&
+        ['processmaker-modeler-association', 'processmaker-modeler-data-input-association'].includes(
+          this.shape.component.node.type,
+        )
+      ) {
+        this.$parent.multiplayerHook(this.shape.component.node, false);
+      }
+
+      this.$emit('save-state');
+    },
+    armCompleteLinkInteraction() {
+      this.disarmCompleteLinkInteraction();
+      this.shape.listenToOnce(this.paper, 'element:pointerup', this._onElementPointerUpWhileLinking);
+      this.shape.listenToOnce(this.paper, 'cell:pointerclick', this._onCellPointerClickWhileLinking);
+    },
+    disarmCompleteLinkInteraction() {
+      this.shape.stopListening(this.paper, 'element:pointerup', this._onElementPointerUpWhileLinking);
+      this.shape.stopListening(this.paper, 'cell:pointerclick', this._onCellPointerClickWhileLinking);
+    },
+    _applyLinkTargetFromCellView(cellView) {
+      if (!cellView?.model || cellView.model.isLink() || cellView.model === this.shape) {
+        return false;
+      }
+      this.target = cellView.model;
+      this.setTarget(this.target);
+      return true;
+    },
+    _onElementPointerUpWhileLinking(cellView) {
+      if (!this._applyLinkTargetFromCellView(cellView)) {
+        return;
+      }
+      this.finalizeLinkConnection();
+    },
+    _onCellPointerClickWhileLinking(cellView) {
+      if (!this._applyLinkTargetFromCellView(cellView)) {
+        return;
+      }
+      this.finalizeLinkConnection();
+    },
+    updateLinkTarget({ clientX, clientY }) {
+      this.target = this.findTargetShapeAtClientPoint(clientX, clientY);
+      const localMousePosition = this.paper.clientToLocalPoint({ x: clientX, y: clientY });
 
       if (!this.isValidConnection) {
         this.$emit('set-cursor', 'not-allowed');
@@ -368,37 +444,30 @@ export default {
       this.$emit('set-cursor', 'default');
       setShapeColor(this.target, validNodeColor);
 
-      this.paper.el.removeEventListener('mousemove', this.updateLinkTarget);
-      this.shape.listenToOnce(this.paper, 'cell:pointerclick', () => {
-        this.completeLink();
-        this.updateWaypoints();
-        this.updateWaypoints.flush();
+      this.paper.el.removeEventListener('mousemove', this._boundUpdateLinkTarget);
+      this.armCompleteLinkInteraction();
 
-        if (this.updateDefinitionLinks) {
-          this.updateDefinitionLinks();
-        }
-
-        if (this.linkView && ['processmaker-modeler-association', 'processmaker-modeler-data-input-association'].includes(this.shape.component.node.type)) {
-          this.$parent.multiplayerHook(this.shape.component.node, false);
-        }
-
-        this.$emit('save-state');
-      });
-
-      this.shape.listenToOnce(this.paper, 'cell:mouseleave', () => {
-        this.paper.el.addEventListener('mousemove', this.updateLinkTarget);
-        this.shape.stopListening(this.paper, 'cell:pointerclick');
-        resetShapeColor(this.target);
-        this.$emit('set-cursor', 'not-allowed');
-      });
+      this.shape.listenToOnce(this.paper, 'cell:mouseleave', this._onLinkTargetMouseLeave);
+    },
+    _onLinkTargetMouseLeave() {
+      this.paper.el.addEventListener('mousemove', this._boundUpdateLinkTarget);
+      this.disarmCompleteLinkInteraction();
+      resetShapeColor(this.target);
+      this.$emit('set-cursor', 'not-allowed');
     },
     removeLink() {
+      this.linkConnectionFinalized = false;
+      if (this.target) {
+        resetShapeColor(this.target);
+      }
       this.$emit('remove-node', this.node);
       this.resetPaper();
     },
     resetPaper() {
       this.$emit('set-cursor', null);
-      this.paper.el.removeEventListener('mousemove', this.updateLinkTarget);
+      this.paper.el.removeEventListener('mousemove', this._boundUpdateLinkTarget);
+      this.shape.stopListening(this.paper, 'cell:mouseleave', this._onLinkTargetMouseLeave);
+      this.disarmCompleteLinkInteraction();
       this.paper.setInteractivity(this.graph.get('interactiveFunc'));
       if (this.target) {
         resetShapeColor(this.target);
@@ -509,6 +578,11 @@ export default {
   },
   created() {
     this.updateWaypoints = debounce(this.updateWaypoints, 100);
+    this._boundUpdateLinkTarget = (evt) => this.updateLinkTarget(evt);
+    this.finalizeLinkConnection = this.finalizeLinkConnection.bind(this);
+    this._onElementPointerUpWhileLinking = this._onElementPointerUpWhileLinking.bind(this);
+    this._onCellPointerClickWhileLinking = this._onCellPointerClickWhileLinking.bind(this);
+    this._onLinkTargetMouseLeave = this._onLinkTargetMouseLeave.bind(this);
     this.emitSave.bind(this);
     this.setStageLabel();
   },
@@ -521,7 +595,12 @@ export default {
 
     this.setSource(this.sourceShape);
 
-    this.$once('click', () => {
+    let linkToolsArmed = false;
+    this.shape.listenTo(this.paper, 'element:pointerclick', (cellView) => {
+      if (linkToolsArmed || cellView.model !== this.shape) {
+        return;
+      }
+      linkToolsArmed = true;
       this.$nextTick(() => {
         if (store.getters.isReadOnly) {
           return;
@@ -572,9 +651,10 @@ export default {
       this.setTarget(targetShape, targetAnchorOffset);
       this.completeLink();
     } else {
+      this.linkConnectionFinalized = false;
       this.setTarget(targetRef);
       this.paper.setInteractivity(false);
-      this.paper.el.addEventListener('mousemove', this.updateLinkTarget);
+      this.paper.el.addEventListener('mousemove', this._boundUpdateLinkTarget);
 
       this.$emit('set-cursor', 'not-allowed');
       if (this.isValidConnection) {
@@ -597,10 +677,10 @@ export default {
       });
     }
   },
-  beforeDestroy() {
+  beforeUnmount() {
     document.removeEventListener('mouseup', this.emitSave);
   },
-  destroyed() {
+  unmounted() {
     this.updateWaypoints.cancel();
   },
 };

@@ -10,6 +10,7 @@
 </template>
 
 <script>
+import __asset_0 from '@/components/multiplayer/remoteCursor/cursor.svg';
 export default {
   props: {
     data: {
@@ -18,7 +19,7 @@ export default {
   },
   data() {
     return {
-      cursorIcon: require('@/components/multiplayer/remoteCursor/cursor.svg'),
+      cursorIcon: __asset_0,
     };
   },
   computed: {

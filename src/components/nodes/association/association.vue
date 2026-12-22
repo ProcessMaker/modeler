@@ -11,7 +11,9 @@
     :process-node="processNode"
     :plane-elements="planeElements"
     :is-rendering="isRendering"
-    v-on="$listeners"
+    @add-node="$emit('add-node', $event)"
+
+    v-bind="crownBindAttrs"
   />
 </template>
 
@@ -22,6 +24,7 @@ import get from 'lodash/get';
 import associationHead from '@/assets/association-head.svg';
 import { direction } from './associationConfig';
 import CrownConfig from '@/components/crown/crownConfig/crownConfig';
+import nodeCrownForward from '@/mixins/nodeCrownForward';
 
 export default {
   components: {
@@ -40,7 +43,7 @@ export default {
     'planeElements',
     'isRendering',
   ],
-  mixins: [linkConfig],
+  mixins: [linkConfig, nodeCrownForward],
   data() {
     return {
       shape: null,

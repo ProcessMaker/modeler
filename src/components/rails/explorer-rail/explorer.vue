@@ -8,6 +8,8 @@ import PmBlocksLoop from '@/components/rails/explorer-rail/pmBlocksLoop/pmBlocks
 
 export default {
   name: 'ExplorerRail',
+  inheritAttrs: false,
+  emits: ['close', 'onCreateElement', 'set-cursor'],
   props: {
     explorerExpanded: {
       type: Boolean,
@@ -37,13 +39,11 @@ export default {
       tabIndex: 0,
     };
   },
-  computed: {
-    explorerOpen() {
-      return nodeTypesStore.getters.getExplorerOpen;
-    },
-  },
   created() {
     nodeTypesStore.commit('setNodeTypes', this.nodeTypes);
+    if (!nodeTypesStore.state.explorerOpen) {
+      nodeTypesStore.state.explorerOpen = true;
+    }
   },
   methods: {
     faTimes() {
@@ -61,6 +61,7 @@ export default {
     closeRail() {
       nodeTypesStore.commit('closeExplorer');
       this.clearFilteredObjects();
+      this.$emit('close');
     },
     clearFilteredObjects() {
       nodeTypesStore.commit('clearFilteredNodes');
@@ -71,15 +72,24 @@ export default {
 </script>
 
 <template>
-  <div id="explorer-rail" data-test="explorer-rail" v-show="explorerOpen">
+  <div id="explorer-rail" data-test="explorer-rail">
     <div class="rail-menu">
-      <b-tabs class="tabs--container" :no-nav-style="true">
-        <template v-for="tab in tabs">
-          <b-tab :title="$t(tab.label)" :active="tab.idx === tabIndex"
-            @click="setTabIndex(tab.idx)" :key="tab.idx"
-          />
-        </template>
-      </b-tabs>
+      <ul class="nav nav-tabs tabs--container">
+        <li
+          v-for="tab in tabs"
+          :key="tab.idx"
+          class="nav-item"
+        >
+          <a
+            href="#"
+            class="nav-link"
+            :class="{ active: tab.idx === tabIndex }"
+            @click.prevent="setTabIndex(tab.idx)"
+          >
+            {{ $t(tab.label) }}
+          </a>
+        </li>
+      </ul>
       <div class="close--container" @click="closeRail()">
         <font-awesome-icon :icon="faTimes()"/>
       </div>
@@ -87,13 +97,15 @@ export default {
     <div class="node-types__container" v-show="tabIndex === 0">
       <filter-node-types :type="'object'"/>
       <node-types-loop
-        v-on="$listeners"
+        @on-create-element="$emit('onCreateElement', $event)"
+        @on-set-cursor="$emit('set-cursor', $event)"
       />
     </div>
     <div class="pm-blocks__container" v-show="tabIndex === 1">
       <filter-node-types :type="'pmBlock'"/>
       <pm-blocks-loop
-        v-on="$listeners"
+        @on-create-element="$emit('onCreateElement', $event)"
+        @on-set-cursor="$emit('set-cursor', $event)"
       />
     </div>
   </div>

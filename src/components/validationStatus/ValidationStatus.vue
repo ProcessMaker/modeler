@@ -46,8 +46,8 @@
       <transition name="slide">
         <div v-if="isProblemsPanelDisplayed" class="validation-container position-absolute text-left">
           <dl class="validation-container__list align-items-baseline" data-test="validation-list">
-            <template v-for="(error, index) in errorList">
-              <dt class="text-capitalize" :key="`${error.errorId}_${index}`">
+            <template v-for="(error, index) in errorList" :key="`${error.errorId}_${index}`">
+              <dt class="text-capitalize">
                 <font-awesome-icon
                   class="status-bar-container__status-icon ml-1 mr-1 mt-1"
                   :style="{ color: isErrorCategory(error) ? errorColor : warningColor }"
@@ -55,20 +55,20 @@
                 />
                 {{ error.errorKey }}
               </dt>
-              <dd :key="`${ error.errorId }_${ index }_dd`">
+              <dd>
                 <p class="pl-4 mb-0 font-italic">{{ error.message }}.</p>
                 <p class="pl-4 mb-0" v-if="error.id"><span class="font-weight-bold">{{ $t('Node ID') }}:</span> {{
                   error.id }}</p>
               </dd>
             </template>
-            <template v-for="(warning, index) in warnings">
-              <dt class="text-capitalize" :key="warning.title + index">
+            <template v-for="(warning, index) in warnings" :key="warning.title + index">
+              <dt class="text-capitalize">
                 <font-awesome-icon class="status-bar-container__status-icon ml-1 mr-1 mt-1"
                   :style="{ color: warningColor }" :icon="faExclamationTriangle"
                 />
                 {{ warning.title }}
               </dt>
-              <dd :key="warning.title + index + '__dd'" class="font-italic pl-4">{{ warning.text }}</dd>
+              <dd class="font-italic pl-4">{{ warning.text }}</dd>
             </template>
           </dl>
         </div>

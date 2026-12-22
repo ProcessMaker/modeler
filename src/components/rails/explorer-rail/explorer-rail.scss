@@ -3,6 +3,9 @@ $controls-transition: 0.3s;
 $secondary-color-nav: #6c757d;
 
 #explorer-rail {
+	position: absolute;
+	left: 0.5rem;
+	top: 0.5rem;
 	overflow: hidden;
 	max-width: $controls-column-max-width;
 	background-color: white;

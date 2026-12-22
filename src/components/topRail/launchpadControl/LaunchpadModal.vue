@@ -2,7 +2,7 @@
   <b-modal
     ref="launchpad-modal"
     :title="$t('You have not publish your process')"
-    @hide="closeModal"
+    @hide="onModalHidden"
   >
     <p>
       {{ $t('To proceed, please make sure to publish the process. Once the process is published, you will be redirected to the launchpad, where you can manage and track it further.') }}
@@ -31,18 +31,24 @@ export default {
   watch: {
     show(value) {
       if (value) {
-        this.$refs['launchpad-modal'].show();
+        this.$nextTick(() => {
+          this.$refs['launchpad-modal']?.show?.();
+        });
       }
     },
   },
   methods: {
-    closeModal() {
+    onModalHidden() {
       this.$emit('closeModal');
-      this.$refs['launchpad-modal'].hide();
     },
-  },
-  showModal() {
-    this.$refs['launchpad-modal'].show();
+    closeModal() {
+      this.$refs['launchpad-modal']?.hide?.();
+    },
+    showModal() {
+      this.$nextTick(() => {
+        this.$refs['launchpad-modal']?.show?.();
+      });
+    },
   },
 };
 </script>

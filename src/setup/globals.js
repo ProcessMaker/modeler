@@ -1,6 +1,6 @@
-import Vue from 'vue';
 import axios from 'axios';
 import MockAdapter from 'axios-mock-adapter';
+import createEventBus from '@/createEventBus';
 import mockProcesses from './mockProcesses.json';
 import mockDashboards from './mockDashboards.json';
 import mockSignals from './mockSignals.json';
@@ -34,11 +34,11 @@ window.ProcessMaker = {
   navbar: {
     alerts: [],
   },
-  multiplayer:{
+  multiplayer: {
     host: process.env.VUE_APP_WEBSOCKET_PROVIDER,
     enabled: /^true$/i.test(process.env.VUE_APP_COLLABORATIVE_ENABLED),
   },
-  EventBus: new Vue(),
+  EventBus: createEventBus(),
   apiClient: axios,
   alert(msg, variant, showValue = 60, stayNextScreen = false) {
     if (showValue === 0) {
@@ -61,7 +61,7 @@ window.ProcessMaker = {
   },
   user: {
     id: 'standalone',
-    fullName:  'Joe Doe',
+    fullName: 'Joe Doe',
     avatar: null,
   },
 };

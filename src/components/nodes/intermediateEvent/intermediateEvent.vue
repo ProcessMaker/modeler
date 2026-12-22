@@ -12,7 +12,9 @@
     :plane-elements="planeElements"
     :is-rendering="isRendering"
     :dropdownData="dropdownData"
-    v-on="$listeners"
+    @add-node="$emit('add-node', $event)"
+
+    v-bind="crownBindAttrs"
   />
 </template>
 
@@ -25,6 +27,7 @@ import CrownConfig from '@/components/crown/crownConfig/crownConfig';
 import highlightConfig from '@/mixins/highlightConfig';
 import defaultNames from '@/components/nodes/intermediateEvent/defaultNames';
 import documentingIcons from '@/mixins/documentingIcons';
+import nodeCrownForward from '@/mixins/nodeCrownForward';
 
 export default {
   components: {
@@ -43,7 +46,7 @@ export default {
     'planeElements',
     'isRendering',
   ],
-  mixins: [highlightConfig, portsConfig, hasMarkers, hideLabelOnDrag, documentingIcons],
+  mixins: [highlightConfig, portsConfig, hasMarkers, hideLabelOnDrag, documentingIcons, nodeCrownForward],
   data() {
     return {
       shape: null,

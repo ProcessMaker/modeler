@@ -41,6 +41,7 @@
 </template>
 <script>
 import InlineSvg from 'vue-inline-svg';
+import __asset_0 from '@/assets/proceC2.svg';
 
 export default {
   name: 'WelcomeMessage',
@@ -49,7 +50,7 @@ export default {
   },
   data() {
     return {
-      proceC2Icon: require('@/assets/proceC2.svg'),
+      proceC2Icon: __asset_0,
       lastSession: {},
       history: [],
       processId: window.ProcessMaker?.modeler?.process?.id,
@@ -116,12 +117,12 @@ export default {
 
       window.ProcessMaker.apiClient.post(url, params)
         .then(response => {
-          this.$set(this.lastSession, 'requestDate', response.data.requestDate);
-          this.$set(this.lastSession, 'firstname', response.data.firstname);
-          this.$set(this.lastSession, 'lastname', response.data.lastname);
-          this.$set(this.lastSession, 'lastnameInitials', response.data.lastnameInitials);
-          this.$set(this.lastSession, 'avatar', response.data.avatar);
-          this.$set(this.lastSession, 'process_title', response.data.process_title);
+          this.lastSession.requestDate = response.data.requestDate;
+          this.lastSession.firstname = response.data.firstname;
+          this.lastSession.lastname = response.data.lastname;
+          this.lastSession.lastnameInitials = response.data.lastnameInitials;
+          this.lastSession.avatar = response.data.avatar;
+          this.lastSession.process_title = response.data.process_title;
         }).catch((error) => {
           const errorMsg = error.response?.data?.message || error.message;
           this.loading = false;

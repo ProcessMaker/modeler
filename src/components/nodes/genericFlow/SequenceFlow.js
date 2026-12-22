@@ -50,7 +50,7 @@ export default class SequenceFlow extends Flow {
 
   static isValidSource(sourceShape, targetConfig) {
     return targetConfig.validateIncoming == null ||
-      targetConfig.validateIncoming(sourceShape.node);
+      targetConfig.validateIncoming(sourceShape.component?.node || sourceShape.node);
   }
 
   static targetIsNotALane(targetNode) {

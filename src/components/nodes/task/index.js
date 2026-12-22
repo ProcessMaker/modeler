@@ -10,6 +10,11 @@ import loopCharacteristicsInspector from '@/components/inspectors/LoopCharacteri
 import { loopCharacteristicsHandler, loopCharacteristicsData } from '@/components/inspectors/LoopCharacteristics';
 import documentationAccordionConfig from '@/components/inspectors/documentationAccordionConfig';
 import omit from 'lodash/omit';
+import __asset_0 from '@/assets/toolpanel/task.svg';
+import __asset_1 from '@/assets/toolpanel/task.svg';
+import __asset_2 from '@/assets/toolpanel/manual-task.svg';
+import __asset_3 from '@/assets/toolpanel/script-task.svg';
+import __asset_4 from '@/assets/toolpanel/sub-task.svg';
 
 export const id = 'processmaker-modeler-task';
 
@@ -20,32 +25,32 @@ export default {
   control: true,
   category: 'BPMN',
   rank: 40,
-  icon: require('@/assets/toolpanel/task.svg'),
+  icon: __asset_1,
   label: 'Task',
   items: [
     {
-      icon: require('@/assets/toolpanel/task.svg'),
+      icon: __asset_1,
       label: 'Form Task',
       control: true,
       rank: 41,
       id: 'processmaker-modeler-task',
     },
     {
-      icon: require('@/assets/toolpanel/manual-task.svg'),
+      icon: __asset_2,
       label: 'Manual Task',
       control: true,
       rank: 42,
       id: 'processmaker-modeler-manual-task',
     },
     {
-      icon: require('@/assets/toolpanel/script-task.svg'),
+      icon: __asset_3,
       label: 'Script Task',
       control: true,
       rank: 43,
       id: 'processmaker-modeler-script-task',
     },
     {
-      icon: require('@/assets/toolpanel/sub-task.svg'),
+      icon: __asset_4,
       label: 'Sub Process',
       control: true,
       rank: 44,

@@ -18,7 +18,7 @@
       :dropdown-data="[]"
       @save-state="$emit('save-state')"
       :has-pools="hasPoolsOrLanesSelected"
-      v-on="$listeners"
+      v-bind="$attrs"
     />
   </div>
 </template>

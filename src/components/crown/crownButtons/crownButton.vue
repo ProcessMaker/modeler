@@ -1,6 +1,6 @@
 <template>
   <button
-    v-on="$listeners"
+    v-bind="$attrs"
     :id="id"
     :aria-label="ariaLabel"
     class="crown-button"
@@ -8,8 +8,8 @@
     <slot>
       <img
         :src="src"
-        width="width"
-        height="height"
+        :width="width"
+        :height="height"
         class="crown-icon"
       >
     </slot>

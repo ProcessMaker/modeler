@@ -1,6 +1,6 @@
-import { shallowMount, createLocalVue } from '@vue/test-utils';
+import { shallowMount } from '@vue/test-utils';
 import explorerRail from '@/components/rails/explorer-rail/explorer';
-import BootstrapVue from 'bootstrap-vue';
+import BootstrapPlugin from '@/components/bootstrap';
 
 const nodeTypes = [
   {
@@ -18,22 +18,20 @@ const pmBlockNodes = [
   },
 ];
 
-const localVue = createLocalVue();
-
-localVue.use(BootstrapVue);
-
 describe('Explorer Rail', () => {
   let wrapper;
   beforeEach(() => {
     wrapper = shallowMount(explorerRail, {
-      propsData: {
+      props: {
         nodeTypes,
         pmBlockNodes,
       },
-      mocks: {
-        $t() {},
+      global: {
+        plugins: [BootstrapPlugin],
+        mocks: {
+          $t: (key) => key,
+        },
       },
-      localVue,
     });
   });
   it.skip('should render the component', () => {

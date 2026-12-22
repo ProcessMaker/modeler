@@ -43,7 +43,7 @@ const periodNames = {
 
 export default {
   components: { WeekdaySelect },
-  props: ['value', 'repeatInput'],
+  props: ['value', 'modelValue', 'repeatInput'],
   data() {
     const periods = [
       { name: periodNames.minute, value: 'M', isTime: true },
@@ -63,7 +63,7 @@ export default {
     };
   },
   watch: {
-    value: {
+    boundValue: {
       handler(value) {
         this.periodicity = this.getPeriodFromDelayString(value);
         this.repeat = this.getRepeatNumberFromDelayString(value);
@@ -74,12 +74,19 @@ export default {
     cycleExpression: {
       handler(cycleExpression) {
         this.$emit('input', cycleExpression);
+        this.$emit('update:modelValue', cycleExpression);
       },
       immediate: true,
     },
   },
   computed: {
+    boundValue() {
+      return this.value ?? this.modelValue ?? '';
+    },
     cycleExpression() {
+      if (!this.periodicity) {
+        return this.boundValue;
+      }
       if (this.periodicity.isTime) {
         return `R/PT${this.repeat}${this.periodicity.value}`;
       }
@@ -91,7 +98,7 @@ export default {
   },
   methods: {
     getSelectedWeekdaysFromDelayString(delayString) {
-      const expression = delayString.split('|');
+      const expression = String(delayString || '').split('|');
       const selectedWeekdays = [];
       expression.forEach(exp => {
         const match = exp.match(/R(\d*)\/([^/]+)\/PT?(\d+)(\w)(?:\/([^/]+))?/);
@@ -103,6 +110,9 @@ export default {
       return selectedWeekdays;
     },
     getPeriodFromDelayString(delayString) {
+      if (!delayString) {
+        return this.periods[0];
+      }
       const isTimePeriod = this.isTimePeriod(delayString);
       const periodicity = last(delayString);
 
@@ -117,10 +127,10 @@ export default {
       return this.periods.find(({ value }) => value === periodicity);
     },
     isTimePeriod(delayString) {
-      return delayString[3] === 'T';
+      return Boolean(delayString) && delayString[3] === 'T';
     },
     getRepeatNumberFromDelayString(delayString) {
-      const match = delayString.match(/PT?(\d+)/);
+      const match = String(delayString || '').match(/PT?(\d+)/);
       return match ? match[1] : 1;
     },
   },

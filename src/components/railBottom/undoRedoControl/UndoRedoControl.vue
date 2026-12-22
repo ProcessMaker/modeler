@@ -27,8 +27,10 @@
 <script>
 import InlineSvg from 'vue-inline-svg';
 import undoRedoStore from '@/undoRedoStore';
+import __asset_0 from '@/assets/railBottom/undo.svg';
+import __asset_1 from '@/assets/railBottom/redo.svg';
 
-export default ({
+export default {
   components: {
     InlineSvg,
   },
@@ -39,23 +41,27 @@ export default ({
   },
   data() {
     return {
-      undoIcon: require('@/assets/railBottom/undo.svg'),
-      redoIcon: require('@/assets/railBottom/redo.svg'),
+      undoIcon: __asset_0,
+      redoIcon: __asset_1,
     };
   },
   mounted() {
-    this.$root.$on('undo-keyboard-shortcut', this.undo);
-    this.$root.$on('redo-keyboard-shortcut', this.redo);
+    window.ProcessMaker.EventBus.$on('undo-keyboard-shortcut', this.undo);
+    window.ProcessMaker.EventBus.$on('redo-keyboard-shortcut', this.redo);
+  },
+  beforeUnmount() {
+    window.ProcessMaker.EventBus.$off('undo-keyboard-shortcut', this.undo);
+    window.ProcessMaker.EventBus.$off('redo-keyboard-shortcut', this.redo);
   },
   watch: {
     canUndo(canUndo) {
       if (!canUndo) {
-        this.$root.$emit('bv::hide::tooltip');
+        window.ProcessMaker.EventBus.$emit('bv::hide::tooltip');
       }
     },
     canRedo(canRedo) {
       if (!canRedo) {
-        this.$root.$emit('bv::hide::tooltip');
+        window.ProcessMaker.EventBus.$emit('bv::hide::tooltip');
       }
     },
   },
@@ -87,7 +93,7 @@ export default ({
         .then(() => this.$emit('load-xml'));
     },
   },
-});
+};
 </script>
 
 <style lang="scss" scoped src="./undoRedoControl.scss"></style>

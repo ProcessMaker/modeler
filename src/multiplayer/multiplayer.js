@@ -562,6 +562,7 @@ export default class Multiplayer {
     const node = this.getNodeById(data.id);
     if (node) {
       this.modeler.$emit('node-added', node);
+      window.ProcessMaker.EventBus.$emit('modeler:node-added', node);
     }
   }
   /**

@@ -12,7 +12,7 @@
           :validation-errors="validationErrors"
           :warnings="warnings"
           :players="players"
-          v-on="$listeners"
+          v-bind="$attrs"
         >
           <component
             :is="component.button"
@@ -144,12 +144,12 @@ export default {
     },
     canUndo(canUndo) {
       if (!canUndo) {
-        this.$root.$emit('bv::hide::tooltip');
+        window.ProcessMaker.EventBus.$emit('bv::hide::tooltip');
       }
     },
     canRedo(canRedo) {
       if (!canRedo) {
-        this.$root.$emit('bv::hide::tooltip');
+        window.ProcessMaker.EventBus.$emit('bv::hide::tooltip');
       }
     },
   },
@@ -179,6 +179,11 @@ export default {
     },
     loadingIcon() {
       return this.isLoading ? this.spinner : this.savedIcon;
+    },
+    rootProcess() {
+      return this.$root?.process
+        || window.ProcessMaker?.modeler?.process
+        || null;
     },
   },
   data() {
@@ -256,14 +261,16 @@ export default {
         case 'save-pm-block':
           this.$emit('publishPmBlock');
           break;
-        case 'documentation':
+        case 'documentation': {
+          const processId = this.rootProcess?.id;
           if (window.parent.location !== window.location) {
-            parent.location.href = `/modeler/${this.$root.$children[0]?.process?.id}/documentation`;
+            parent.location.href = `/modeler/${processId}/documentation`;
           }
           else {
-            window.location.href = `/modeler/${this.$root.$children[0]?.process?.id}/documentation`;
+            window.location.href = `/modeler/${processId}/documentation`;
           }
           break;
+        }
         default:
           this.$emit('action', action);
       }
@@ -282,7 +289,7 @@ export default {
     },
   },
   mounted() {
-    const childProcess = this.$root.$children[0]?.process;
+    const childProcess = this.rootProcess;
     const indexOfActions = this.ellipsisMenuActions.findIndex(object => {
       return object.value === 'save-template';
     });

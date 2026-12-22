@@ -37,9 +37,8 @@ export default {
       if (!this.parent) {
         this.popperType = control.type;
       }
-      window.ProcessMaker.EventBus.$on('custom-pointerclick', message => {
+      const finishPlacement = (message) => {
         window.ProcessMaker.EventBus.$emit('capture-hovered-link', message);
-        window.ProcessMaker.EventBus.$off('custom-pointerclick');
         document.removeEventListener('mousemove', this.setDraggingPosition);
         if (this.movedElement) {
           document.body.removeChild(this.movedElement);
@@ -50,7 +49,12 @@ export default {
         nodeTypesStore.commit('clearSelectedNode');
         nodeTypesStore.commit('setGhostNode', null);
         this.$emit('onSetCursor', 'none');
-      });
+      };
+      if (this._placementClickHandler) {
+        window.ProcessMaker.EventBus.$off('custom-pointerclick', this._placementClickHandler);
+      }
+      this._placementClickHandler = finishPlacement;
+      window.ProcessMaker.EventBus.$once('custom-pointerclick', this._placementClickHandler);
     },
     onCreateElement(event){
       if (this.wasClicked && this.selectedItem) {
@@ -59,7 +63,7 @@ export default {
         }
         this.$emit('onCreateElement', { event, control: this.selectedItem });
         this.wasClicked = false;
-        event.preventDefault();
+        event?.preventDefault?.();
       }
     },
     setDraggingPosition({ pageX, pageY }) {
@@ -77,20 +81,29 @@ export default {
         document.body.removeChild(this.movedElement);
       }
 
+      const isInline = this.isInlineSvg?.(control.icon) || (typeof control.icon === 'string' && control.icon.trim().startsWith('<svg'));
       const isSvgIcon = this.containsSvg(control.icon);
-      const tempGhost = isSvgIcon ? document.createElement('img') : document.createElement('i');
-
-      Object.assign(tempGhost.style, this.helperStyles);
-
-      // Set the appropriate attribute or property based on the control icon type
-      if (isSvgIcon) {
+      let tempGhost;
+      if (isInline) {
+        tempGhost = document.createElement('div');
+        tempGhost.innerHTML = control.icon;
+        const svg = tempGhost.querySelector('svg');
+        if (svg) {
+          svg.style.width = '100%';
+          svg.style.height = '100%';
+        }
+      } else if (isSvgIcon) {
+        tempGhost = document.createElement('img');
         tempGhost.src = control.icon;
       } else {
+        tempGhost = document.createElement('i');
         tempGhost.setAttribute('class', control.icon);
         tempGhost.style.fontSize = '42px';
         tempGhost.style.width = '42px';
         tempGhost.style.height = '42px';
       }
+
+      Object.assign(tempGhost.style, this.helperStyles);
 
       document.body.appendChild(tempGhost);
       nodeTypesStore.commit('setGhostNode', tempGhost);
@@ -100,7 +113,10 @@ export default {
       this.yOffset = event.clientY - sourceElement.getBoundingClientRect().top;
     },
     deselect() {
-      window.ProcessMaker.EventBus.$off('custom-pointerclick');
+      if (this._placementClickHandler) {
+        window.ProcessMaker.EventBus.$off('custom-pointerclick', this._placementClickHandler);
+        this._placementClickHandler = null;
+      }
       document.removeEventListener('mousemove', this.setDraggingPosition);
       if (this.movedElement) {
         document.body.removeChild(this.movedElement);
@@ -132,10 +148,10 @@ export default {
   },
   computed: {
     selectedItem() {
-      return nodeTypesStore.getters.getSelectedNode;
+      return nodeTypesStore.state.selectedNode;
     },
     movedElement() {
-      return nodeTypesStore.getters.getGhostNode;
+      return nodeTypesStore.state.ghostNode;
     },
   },
 };

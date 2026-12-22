@@ -18,7 +18,8 @@
     :iconName="this.iconName"
     @set-custom-icon-name="setCustomIconName"
     @reset-custom-icon-name="resetCustomIconName"
-    v-on="$listeners"
+    @add-node="$emit('add-node', $event)"
+    v-bind="crownBindAttrs"
   />
 </template>
 
@@ -40,6 +41,7 @@ import setupLoopCharacteristicsMarkers from '@/components/nodes/task/setupMultiI
 import setupCompensationMarker from '@/components/nodes/task/setupCompensationMarker';
 import { getRectangleAnchorPoint } from '@/portsUtils';
 import documentingIcons from '@/mixins/documentingIcons';
+import nodeCrownForward from '@/mixins/nodeCrownForward';
 import store from '@/store';
 
 const labelPadding = 15;
@@ -62,7 +64,7 @@ export default {
     'planeElements',
     'isRendering',
   ],
-  mixins: [highlightConfig, portsConfig, hasMarkers, hideLabelOnDrag, customIcon, documentingIcons],
+  mixins: [highlightConfig, portsConfig, hasMarkers, hideLabelOnDrag, customIcon, documentingIcons, nodeCrownForward],
   data() {
     return {
       shape: null,
@@ -114,12 +116,12 @@ export default {
       }
     }, 300),
     'node.definition.isForCompensation'() {
-      setupCompensationMarker(this.node.definition, this.markers, this.$set, this.$delete);
+      setupCompensationMarker(this.node.definition, this.markers);
     },
     'node.definition': {
       deep: true,
       handler() {
-        setupLoopCharacteristicsMarkers(this.node.definition, this.markers, this.$set, this.$delete);
+        setupLoopCharacteristicsMarkers(this.node.definition, this.markers);
         this.$emit('definition-changed', this.node.definition);
       },
     },
@@ -153,8 +155,8 @@ export default {
     let bounds = this.node.diagram.bounds;
     this.shape.position(bounds.x, bounds.y);
     this.shape.resize(bounds.width, bounds.height);
-    setupCompensationMarker(this.node.definition, this.markers, this.$set, this.$delete);
-    setupLoopCharacteristicsMarkers(this.node.definition, this.markers, this.$set, this.$delete);
+    setupCompensationMarker(this.node.definition, this.markers);
+    setupLoopCharacteristicsMarkers(this.node.definition, this.markers);
     this.shape.attr({
       body: {
         rx: 8,

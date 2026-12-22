@@ -3,11 +3,11 @@ import { defaultNodeColor, invalidNodeColor } from '@/components/nodeColors';
 import { gridSize } from '@/graph';
 
 export default class PaperManager {
-  #paper;
+  _paper;
   preventTranslate = false;
 
   constructor(paper) {
-    this.#paper = paper;
+    this._paper = paper;
   }
 
   static gridSize = gridSize;
@@ -15,7 +15,10 @@ export default class PaperManager {
   static factory(element, interactiveFunc, model) {
     const defaultPadding = 3;
     const paper = new dia.Paper({
-      async: true,
+      // Sync rendering: JointJS 3.7 async paper was leaving views in
+      // `unmounted` (idle stuck false) so shapes never appeared on the canvas
+      // after Vue 3 flush interruptions. Sync avoids that mount stall.
+      async: false,
       el: element,
       model,
       sorting: 'sorting-approximate',
@@ -37,16 +40,16 @@ export default class PaperManager {
   }
 
   get paper() {
-    return this.#paper;
+    return this._paper;
   }
 
   get scale() {
-    return this.#paper.scale();
+    return this._paper.scale();
   }
 
   set scale(scale) {
-    this.#paper.scale(scale);
-    this.#paper.trigger('scale:changed');
+    this._paper.scale(scale);
+    this._paper.trigger('scale:changed');
   }
 
   roundToNearestGridMultiple(number) {
@@ -62,34 +65,39 @@ export default class PaperManager {
       return;
     }
 
-    this.#paper.translate(x, y);
-    this.#paper.trigger('translate:changed');
+    this._paper.translate(x, y);
+    this._paper.trigger('translate:changed');
   }
 
   addEventHandler(eventName, callback, callbackScope) {
-    this.#paper.on(eventName, callback, callbackScope);
+    this._paper.on(eventName, callback, callbackScope);
   }
 
   addOnceHandler(eventName, callback) {
-    this.#paper.once(eventName, callback);
+    this._paper.once(eventName, callback);
   }
 
   removeEventHandler(eventName, callback, callbackScope) {
-    this.#paper.off(eventName, callback, callbackScope);
+    this._paper.off(eventName, callback, callbackScope);
   }
 
   setPaperDimensions(width, height) {
-    this.#paper.setDimensions(width, height);
+    this._paper.setDimensions(width, height);
   }
 
   async performAtomicAction(callback) {
-    this.#paper.freeze();
-    await callback(this.#paper);
-    this.#paper.unfreeze();
+    this._paper.freeze();
+    try {
+      await callback(this._paper);
+    } finally {
+      // Always unfreeze — a thrown error previously left the async paper stuck
+      // (idle=false, no cell views), so shapes never appeared on the canvas.
+      this._paper.unfreeze();
+    }
   }
 
   clientToGridPoint(clientX, clientY) {
-    const paperOrigin = this.#paper.localToPagePoint(0, 0);
+    const paperOrigin = this._paper.localToPagePoint(0, 0);
     const scale = this.scale;
 
     return {
@@ -107,7 +115,7 @@ export default class PaperManager {
   }
 
   awaitScheduledUpdates() {
-    if (this.#paper._updates.priorities.some(updates => !util.isEmpty(updates))) {
+    if (this._paper._updates.priorities.some(updates => !util.isEmpty(updates))) {
       return new Promise((resolve) => {
         this.addOnceHandler('render:done', resolve);
       });

@@ -1,21 +1,23 @@
 import runningInCypressTest from '@/runningInCypressTest';
 import FilerSaver from 'file-saver';
 
+/**
+ * Note: avoid JS private fields (#foo). When this instance is held on a Vue
+ * reactive proxy, private-field access throws TypeError.
+ */
 export default class XMLManager {
-  #moddle;
-  #definitions;
-
   constructor(moddle) {
-    this.#moddle = moddle;
+    this._moddle = moddle;
+    this._definitions = null;
   }
 
   set definitions(definitions) {
-    this.#definitions = definitions;
+    this._definitions = definitions;
   }
 
   getDefinitionsFromXml(xmlString) {
     return new Promise((resolve, reject) => {
-      this.#moddle.fromXML(xmlString, (err, definitions) => {
+      this._moddle.fromXML(xmlString, (err, definitions) => {
         if (err) {
           reject(err);
         }
@@ -77,11 +79,11 @@ export default class XMLManager {
   }
 
   download() {
-    if (!this.#definitions) {
+    if (!this._definitions) {
       return;
     }
 
-    this.#moddle.toXML(this.#definitions, { format: true }, (err, xml) => {
+    this._moddle.toXML(this._definitions, { format: true }, (err, xml) => {
       if (err) {
         alert(err);
       } else {

@@ -131,7 +131,7 @@ export default {
       });
 
       // Handle dropping a new element on the page
-      this.$on('node-added', (newNode) => {
+      window.ProcessMaker.EventBus.$on('modeler:node-added', (newNode) => {
         this.bisectNode(newNode);
       });
 

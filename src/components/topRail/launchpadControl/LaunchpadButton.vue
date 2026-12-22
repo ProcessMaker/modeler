@@ -1,7 +1,7 @@
 <template>
   <button
     type="button"
-    class="btn btn-white"
+    class="btn btn-white launchpad-button"
     :class="buttonDisabledClass"
     :title="$t('Open Launchpad')"
     v-b-tooltip.hover.viewport.d50="{ customClass: 'no-pointer-events' }"
@@ -51,8 +51,18 @@ export default {
 };
 </script>
 
-<style scoped> 
-  .no-hover:hover {
-    background-color: transparent;
-  }
+<style scoped>
+.launchpad-button {
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  padding: 0;
+  margin-left: 8px;
+  border-radius: 4px;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+.no-hover:hover {
+  background-color: transparent;
+}
 </style>

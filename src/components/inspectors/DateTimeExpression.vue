@@ -6,7 +6,7 @@
       :label="$t('Wait until specific date/time')"
       control-class="form-control"
       class="p-0"
-      :value="convertFromUTC(value)"
+      :value="convertFromUTC(value || modelValue)"
       @input="emitValue"
       data-test="date-picker"
       helper="Select the date to trigger this element"
@@ -25,6 +25,7 @@ export default {
   },
   props: {
     value: String,
+    modelValue: String,
   },
   methods: {
     getTimezone() {
@@ -47,6 +48,7 @@ export default {
         .toISO();
 
       this.$emit('input', utcDatetimeString);
+      this.$emit('update:modelValue', utcDatetimeString);
     },
   },
 };

@@ -9,7 +9,7 @@
 
     <AiGenerateButton
       v-if="isPackageAiInstalled"
-      v-on="$listeners"
+      v-bind="$attrs"
     />
 
     <ValidateButton @openIssue="handleOpenIssue" />

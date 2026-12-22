@@ -18,6 +18,8 @@
 
 <script>
 import InlineSvg from 'vue-inline-svg';
+import __asset_0 from '@/assets/topRail/issue-close.svg';
+import __asset_1 from '@/assets/topRail/issue-open.svg';
 
 export default {
   components: {
@@ -32,8 +34,8 @@ export default {
   data() {
     return {
       isOpen: false,
-      issueCloseIcon: require('@/assets/topRail/issue-close.svg'),
-      issueOpenIcon: require('@/assets/topRail/issue-open.svg'),
+      issueCloseIcon: __asset_0,
+      issueOpenIcon: __asset_1,
     };
   },
   watch: {

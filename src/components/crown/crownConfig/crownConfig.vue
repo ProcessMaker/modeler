@@ -6,7 +6,7 @@
       :node="node"
       :moddle="moddle"
       :shape="shape"
-      v-on="$listeners"
+      @add-node="forwardAddNode"
       @toggle-crown-state="showCrown = $event"
     />
 
@@ -14,7 +14,7 @@
       :node="node"
       :node-registry="nodeRegistry"
       :moddle="moddle"
-      v-on="$listeners"
+      @add-node="forwardAddNode"
       @toggle-crown-state="showCrown = $event"
     />
 
@@ -22,13 +22,13 @@
       :node="node"
       :moddle="moddle"
       :shape="shape"
-      v-on="$listeners"
+      @add-node="forwardAddNode"
       @toggle-crown-state="showCrown = $event"
     />
 
     <default-flow
       :node="node"
-      v-on="$listeners"
+      v-bind="$attrs"
     />
 
     <crown-dropdowns
@@ -43,31 +43,31 @@
       :showCustomIconPicker="showCustomIconPicker"
       :iconName="iconName"
       @replace-node-type="replaceNodeTypePrompt"
-      v-on="$listeners"
+      v-bind="$attrs"
     />
 
     <copy-button
       :node="node"
-      v-on="$listeners"
+      v-bind="$attrs"
     />
 
     <clone-button
       :node="node"
-      v-on="$listeners"
+      v-bind="$attrs"
     />
 
     <delete-button
       :graph="graph"
       :shape="shape"
       :node="node"
-      v-on="$listeners"
+      v-bind="$attrs"
     />
 
     <preview-button
       :graph="graph"
       :shape="shape"
       :node="node"
-      v-on="$listeners"
+      v-bind="$attrs"
     />
 
     <b-modal
@@ -102,8 +102,11 @@ import store from '@/store';
 import isEqual from 'lodash/isEqual';
 import { getDefaultNodeColors, setShapeColor } from '@/components/nodeColors';
 import runningInCypressTest from '@/runningInCypressTest';
+import { toRaw } from 'vue';
 
 export default {
+  // Do not declare `add-node` here — Modeler’s listener must fall through onto this root.
+  emits: ['replace-node'],
   components: {
     CrownDropdowns,
     PreviewButton,
@@ -155,16 +158,23 @@ export default {
         this.setNodeColor();
       },
     },
+    highlighted(highlighted) {
+      if (!highlighted) {
+        this.showCrown = false;
+        return;
+      }
+      this.showCrown = this.isCurrentHighlightedShape();
+    },
     highlightedShapes(shapes, prevShapes) {
       if (isEqual(shapes, prevShapes)) {
         return;
       }
 
-      this.showCrown = this.highlightedShapes[0] === this.shape;
+      this.showCrown = this.highlighted && this.isCurrentHighlightedShape();
     },
     shape() {
       if (this.highlighted) {
-        this.showCrown = true;
+        this.showCrown = this.isCurrentHighlightedShape();
       }
     },
   },
@@ -207,6 +217,9 @@ export default {
     highlightedShapes: () => store.getters.highlightedShapes,
   },
   methods: {
+    forwardAddNode(node) {
+      this.$emit('add-node', node);
+    },
     setNodeColor() {
       const color = this.node.definition.get('color');
       const { fill, stroke } = getDefaultNodeColors(this.node, color);
@@ -234,6 +247,13 @@ export default {
       if (!store.getters.allowSavingElementPosition) {
         return;
       }
+    },
+    isCurrentHighlightedShape() {
+      const current = this.highlightedShapes[0];
+      if (!current || !this.shape) {
+        return false;
+      }
+      return current === this.shape || toRaw(current) === toRaw(this.shape);
     },
     repositionCrown() {
       const shapeView = this.shape.findView(this.paper);
@@ -303,9 +323,13 @@ export default {
     this.setUpPositionHandling();
     this.setNodeColor();
   },
-  destroyed() {
-    this.shape.stopListening();
-    this.shape.remove();
+  unmounted() {
+    const shape = this.shape ? toRaw(this.shape) : null;
+    if (!shape) {
+      return;
+    }
+    shape.stopListening();
+    shape.remove();
 
     pull(this.process.get('flowElements'), this.node.definition);
     pull(this.planeElements, this.node.diagram);

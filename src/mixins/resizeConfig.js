@@ -1,3 +1,4 @@
+import { markRaw } from 'vue';
 import { shapes } from 'jointjs';
 import resizeIcon from '@/assets/highlight-shape.svg';
 import { labelWidth, minPoolHeight, minPoolWidth, poolPadding } from '@/components/nodes/pool/poolSizes';
@@ -65,10 +66,10 @@ export default {
         }
       });
 
-      const pointBottomRight = new shapes.standard.EmbeddedImage();
-      const pointBottomLeft = new shapes.standard.EmbeddedImage();
-      const pointTopRight = new shapes.standard.EmbeddedImage();
-      const pointTopLeft = new shapes.standard.EmbeddedImage();
+      const pointBottomRight = markRaw(new shapes.standard.EmbeddedImage());
+      const pointBottomLeft = markRaw(new shapes.standard.EmbeddedImage());
+      const pointTopRight = markRaw(new shapes.standard.EmbeddedImage());
+      const pointTopLeft = markRaw(new shapes.standard.EmbeddedImage());
 
       this.anchorPoints = [
         pointBottomRight,

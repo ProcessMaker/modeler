@@ -1,5 +1,5 @@
 <template>
-  <b-container fluid id="modeler-app" class="h-100 position-relative p-0">
+  <b-container fluid class="h-100 position-relative p-0">
 
     <b-card no-body class="h-100 rounded-0">
       <b-card-body class="overflow-hidden position-relative p-0 vh-100">

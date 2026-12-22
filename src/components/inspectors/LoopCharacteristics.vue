@@ -90,6 +90,15 @@ export default {
         };
       },
     },
+    modelValue: {
+      type: Object,
+      default() {
+        return {
+          loopCharacteristics: null,
+          ioSpecification: null,
+        };
+      },
+    },
   },
   name: 'LoopCharacteristics',
   data() {
@@ -186,7 +195,7 @@ export default {
       this.saveData();
     },
     loadData() {
-      this.$set(this, 'local', cloneDeep(this.value));
+      this.local = cloneDeep(this.value || this.modelValue || {});
       this.loopType = this.getLoopCharacteristics();
       this.multiType = this.getMultiType();
       this.loopCardinality = this.getLoopCardinality();
@@ -204,6 +213,7 @@ export default {
     saveData() {
       if (!isEqual(this.local, this.value)) {
         this.$emit('input', cloneDeep(this.local));
+        this.$emit('update:modelValue', cloneDeep(this.local));
       }
     },
     getOutputDataItem() {

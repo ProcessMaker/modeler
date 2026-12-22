@@ -2,6 +2,7 @@ import Task from '@/components/nodes/task/task';
 import idConfigSettings from '@/components/inspectors/idConfigSettings';
 import bookIcon from '@/assets/book.svg';
 import clockIcon from '@/assets/clock.svg';
+import __asset_0 from '@/assets/toolpanel/task.svg';
 
 window.ProcessMaker.EventBus.$on('modeler-init', ({ registerNode }) => {
   /* Add a custom node example */
@@ -15,21 +16,21 @@ window.ProcessMaker.EventBus.$on('modeler-init', ({ registerNode }) => {
       'node.definition.name'(name) {
         switch (name) {
           case 'Task with Marker':
-            this.$set(this.markers.topRight, 'vocabulary', bookIcon);
-            this.$delete(this.markers.topRight, 'clock');
+            this.markers.topRight.vocabulary = bookIcon;
+            delete this.markers.topRight.clock;
             break;
           case 'Task with two Markers':
-            this.$set(this.markers.topRight, 'vocabulary', bookIcon);
-            this.$set(this.markers.topRight, 'clock', clockIcon);
+            this.markers.topRight.vocabulary = bookIcon;
+            this.markers.topRight.clock = clockIcon;
             break;
           default:
-            this.$delete(this.markers.topRight, 'vocabulary');
-            this.$delete(this.markers.topRight, 'clock');
+            delete this.markers.topRight.vocabulary;
+            delete this.markers.topRight.clock;
         }
       },
     },
     mounted() {
-      this.$set(this.markers.topRight, 'vocabulary', bookIcon);
+      this.markers.topRight.vocabulary = bookIcon;
     },
   };
 
@@ -39,7 +40,7 @@ window.ProcessMaker.EventBus.$on('modeler-init', ({ registerNode }) => {
     bpmnType: 'bpmn:ScriptTask',
     control: true,
     category: 'Other',
-    icon: require('@/assets/toolpanel/task.svg'),
+    icon: __asset_0,
     label: 'Task with Marker',
     definition(moddle) {
       return moddle.create('bpmn:ScriptTask', {

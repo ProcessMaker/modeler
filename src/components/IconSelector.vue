@@ -17,7 +17,7 @@
         @open="onOpen"
         @close="onClose"
       >
-        <template slot="noResult">
+        <template #noResult>
           <div
             class="multiselect-no-result text-muted my-2 text-center w-100"
             v-if="allowCustom"
@@ -39,19 +39,19 @@
             {{ $t('Try a different search.') }}
           </div>
         </template>
-        <template slot="singleLabel" slot-scope="props">
+        <template #singleLabel="props">
           <span v-if="props.option">
             <i class="fas fa-fw" :class="'fa-' + props.option.value" />
             {{ props.option.label }}
           </span>
         </template>
-        <template slot="placeholder">
+        <template #placeholder>
           <span v-if="this.file">
             {{ $t('Custom Icon File') }}
             <span class="text-muted" v-if="this.fileName">({{ this.fileName }})</span>
           </span>
         </template>
-        <template slot="option" slot-scope="props">
+        <template #option="props">
           <div class="icon-square" @mouseover="onHover(props.option)">
             <i class="fas fa-fw" :class="'fa-' + props.option.value" />
           </div>

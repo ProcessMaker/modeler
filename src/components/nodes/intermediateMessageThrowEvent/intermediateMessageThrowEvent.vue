@@ -1,6 +1,6 @@
 <script>
 import IntermediateEvent from '@/components/nodes/intermediateEvent/intermediateEvent';
-import intermediateMailSymbol from '!!svg-inline-loader!@/assets/intermediate-mail-alt.svg';
+import intermediateMailSymbol from '@/assets/intermediate-mail-alt.svg?raw';
 import pull from 'lodash/pull';
 import store from '@/store';
 import updateIconColor from '@/mixins/updateIconColor';
@@ -45,7 +45,7 @@ export default {
 
     this.addMessageRef();
   },
-  destroyed() {
+  unmounted() {
     pull(this.rootElements, this.message);
     store.commit('removeMessageRef', this.message);
   },

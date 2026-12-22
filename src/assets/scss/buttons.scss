@@ -1,0 +1,137 @@
+// Icon buttons and Bootstrap buttons share a consistent hit area and alignment.
+button,
+.btn {
+  font-family: inherit;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  line-height: 1.25;
+}
+
+.toolbar .btn,
+.top-rail-container .btn,
+.top-rail-container button,
+.rail-container button {
+  flex-shrink: 0;
+}
+
+.btn i,
+.btn svg,
+.btn .svg-inline--fa {
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.btn-white {
+  color: #333344;
+  background-color: transparent;
+  border-color: transparent;
+}
+
+.btn-white:hover,
+.btn-white:focus {
+  color: #333344;
+  background-color: #ebeef2;
+  border-color: transparent;
+}
+
+.btn-white:disabled,
+.btn-white.disabled {
+  color: #adb5bd;
+  background-color: transparent;
+}
+
+button.close,
+.close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1;
+  color: #333344;
+  text-shadow: none;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  opacity: 0.65;
+  cursor: pointer;
+}
+
+button.close:hover,
+.close:hover {
+  color: #000;
+  background-color: #ebeef2;
+  opacity: 1;
+}
+
+.crown-button {
+  align-items: center;
+  justify-content: center;
+}
+
+.crown-button i,
+.crown-button svg,
+.crown-button .svg-inline--fa {
+  margin: auto;
+  line-height: 1;
+}
+
+.btn-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.15rem 0.3rem;
+  border: 0;
+  background: transparent;
+  color: #5f666d;
+  text-decoration: none;
+}
+
+.btn-link:hover {
+  color: #1264aa;
+  text-decoration: none;
+}
+
+.pm-modal-root .modal {
+  z-index: 1050;
+}
+
+.pm-modal-root .modal-backdrop {
+  z-index: 1040;
+}
+
+.multiselect {
+  position: relative;
+}
+
+.multiselect:not(:has(.multiselect__select))::after {
+  content: "";
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  width: 0;
+  height: 0;
+  margin-top: -2px;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 5px solid #6c757d;
+  pointer-events: none;
+}
+
+.accordion-button {
+  cursor: pointer;
+}
+
+.accordion-button .fas,
+.accordion-button .fa {
+  line-height: 1;
+}

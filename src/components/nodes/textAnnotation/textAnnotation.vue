@@ -11,7 +11,9 @@
     :process-node="processNode"
     :plane-elements="planeElements"
     :is-rendering="isRendering"
-    v-on="$listeners"
+    @add-node="$emit('add-node', $event)"
+
+    v-bind="crownBindAttrs"
   />
 </template>
 
@@ -22,6 +24,7 @@ import CrownConfig from '@/components/crown/crownConfig/crownConfig';
 import highlightConfig from '@/mixins/highlightConfig';
 import { getTextAnnotationShape } from './textAnnotationShape';
 import documentingIcons from '@/mixins/documentingIcons';
+import nodeCrownForward from '@/mixins/nodeCrownForward';
 import store from '@/store';
 
 export const maxTextAnnotationWidth = 160;
@@ -43,7 +46,7 @@ export default {
     'planeElements',
     'isRendering',
   ],
-  mixins: [highlightConfig, portsConfig, documentingIcons],
+  mixins: [highlightConfig, portsConfig, documentingIcons, nodeCrownForward],
   data() {
     return {
       shape: null,

@@ -11,7 +11,9 @@
     :process-node="processNode"
     :plane-elements="planeElements"
     :is-rendering="isRendering"
-    v-on="$listeners"
+    @add-node="$emit('add-node', $event)"
+
+    v-bind="crownBindAttrs"
   />
 </template>
 
@@ -25,6 +27,7 @@ import CrownConfig from '@/components/crown/crownConfig/crownConfig';
 import highlightConfig from '@/mixins/highlightConfig';
 import { getPoolLine } from './poolLaneShape';
 import documentingIcons from '@/mixins/documentingIcons';
+import nodeCrownForward from '@/mixins/nodeCrownForward';
 import store from '@/store';
 
 
@@ -46,7 +49,7 @@ export default {
     'planeElements',
     'isRendering',
   ],
-  mixins: [highlightConfig, resizeConfig, documentingIcons],
+  mixins: [highlightConfig, resizeConfig, documentingIcons, nodeCrownForward],
   data() {
     return {
       shape: null,
@@ -87,7 +90,7 @@ export default {
       this.planeElements.push(this.node.diagram);
     }
   },
-  beforeDestroy() {
+  beforeUnmount() {
     /* Resize the parent pool to fill in the space where the lane was deleted.
      * If this was the 2nd last lane, remove all lanes and revert the pool back to normal. */
 

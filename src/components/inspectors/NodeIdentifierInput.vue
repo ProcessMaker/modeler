@@ -26,24 +26,29 @@ export default {
     value: {
       default: null,
     },
+    modelValue: {
+      default: null,
+    },
     validation: {
       type: String,
     },
   },
   data() {
     return {
-      localValue: this.value,
+      localValue: this.value ?? this.modelValue,
       error: '',
     };
   },
   methods: {
     onInput(value) {
-      if (this.value !== value) {
+      const current = this.value ?? this.modelValue;
+      if (current !== value) {
         if (!this.isUnique(value)) {
           this.error = this.$t('Must be unique');
         } else {
           this.error = '';
           this.$emit('input', value);
+          this.$emit('update:modelValue', value);
         }
       }
     },
