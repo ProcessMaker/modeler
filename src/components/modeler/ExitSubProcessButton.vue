@@ -1,9 +1,8 @@
 <template>
-  <div
+  <nav
     v-if="label"
     class="exit-sub-process-float"
     :style="positionStyle"
-    role="navigation"
     :aria-label="`${$t('Sub process')}: ${label}`"
     data-test="exit-sub-process-container"
   >
@@ -29,7 +28,7 @@
         {{ label }}
       </span>
     </div>
-  </div>
+  </nav>
 </template>
 
 <script>
