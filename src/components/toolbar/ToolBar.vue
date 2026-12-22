@@ -3,7 +3,9 @@
     <div class="toolbar d-flex justify-content-between align-items-center border-top border-bottom" role="toolbar"
       aria-label="Toolbar" :class="{ 'ignore-pointer': canvasDragPosition }"
     >
-      <breadcrumb :breadcrumb-data="breadcrumbData" />
+      <div class="d-flex align-items-center">
+        <breadcrumb :breadcrumb-data="breadcrumbData" />
+      </div>
       <div
         ref="toolbar-options"
         class="d-flex mr-3"
@@ -124,20 +126,29 @@ export default {
     TopRail,
     FontAwesomeIcon,
   },
-  props: [
-    'canvasDragPosition',
-    'cursor',
-    'paperManager',
-    'isRendering',
-    'breadcrumbData',
-    'panelsCompressed',
-    'validationErrors',
-    'warnings',
-    'xmlManager',
-    'validationBar',
-    'players',
-    'extraActions',
-  ],
+  props: {
+    canvasDragPosition: {
+      type: Object,
+      default: null,
+    },
+    cursor: {
+      type: String,
+      default: null,
+    },
+    paperManager: Object,
+    isRendering: Boolean,
+    breadcrumbData: Array,
+    panelsCompressed: Boolean,
+    validationErrors: {
+      type: Object,
+      default: () => ({}),
+    },
+    warnings: Array,
+    xmlManager: Object,
+    validationBar: Array,
+    players: Array,
+    extraActions: Array,
+  },
   watch: {
     miniMapOpen(isOpen) {
       this.$emit('toggle-mini-map-open', isOpen);
